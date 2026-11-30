@@ -16,6 +16,9 @@ const SRC = "/journey/trev-kingdom-intro.m4a?v=3";   // bump with the file (phon
 const STORY_SRC = "/journey/trev-story-song.m4a?v=1";
 let LION_SRC = "/journey/trev-kingdom-lion.m4a?v=5"; const LION_FROM = 26.55;   // (through the hook: it fades out across the breakdown)
 export const LION_HOOK_END_S = 28.4;   // into the lion cut: the hook is over (the fade is nearly done)
+// the lion's tap starts the cut here, past "Welcome": "...to my K-ingdom", so he roars ~0.4 s after the tap
+// (in the gap before "to"; the song's own clock still counts from the cut's start)
+export const LION_START_S = 0.55;
 export const LION_DROP_S = 0.94;   // into the lion cut: "K-ingdom" and the bass, together (27.49s in the song): the roar
 const BEAT_MAP = "/journey/trev-kingdom-beat.bin";
 const BEAT_FPS = 30;
@@ -106,14 +109,16 @@ export const sound = {
     a.pause(); userMuted = true;
     return Promise.resolve();
   },
-  // the lion's final tap (call it inside the tap): the song from just before "Welcome to my", so its
+  // the lion's final tap (call it inside the tap): the song from "...to my" (LION_START_S), so its
   // "kingdom" and the drums land on the roar. Not if they turned the sound off.
   lion() {
     if (userMuted) return;
     const l = lionEl();
     if (audio) audio.pause(); if (storyAudio) storyAudio.pause();
     mode = "lion"; started = true;
-    try { l.currentTime = 0; } catch (e) { /* starts at 0 anyway */ }
+    const seek = () => { try { if (l.currentTime < LION_START_S - 0.05) l.currentTime = LION_START_S; } catch (e) { /* from the top, then */ } };
+    seek();
+    if (l.readyState < 1) l.addEventListener("loadedmetadata", seek, { once: true });   // (not loaded yet: as soon as it can)
     l.play().catch(() => {});   // (refused: the next touch starts it, sound.kick)
   },
   // a touch after the lion's tap: on iPhone only some touches let audio start, so any of them may

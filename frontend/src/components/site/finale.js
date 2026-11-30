@@ -1,3 +1,4 @@
+import { LION_START_S } from "@/utils/sound";
 // The finale: one baked video (hosted with the site) of the flight into the lion's eye (Kling) and the
 // music video opening out of his pupil. It plays silently, locked to the song: the song itself is the
 // lion's own cut (sound.lion, started in the lion's tap, the same clock the roar lands on). The video is
@@ -86,13 +87,13 @@ export function createFinale(root, { onEnd, onReveal, onOutro, clock }) {
     wrap.classList.remove("show", "controls", "held");
     if (v.playbackRate !== 1) v.playbackRate = 1;
     nextCheck = 0; nextGo = 0;
-    try { v.currentTime = 0; } catch (e) { /* not loaded yet */ }
+    try { v.currentTime = LION_START_S; } catch (e) { /* not loaded yet */ }   // (the song starts there too)
     go();
     v.addEventListener("canplay", go, { once: true });
     cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
   }
   // the song's time (or, with the sound off, the time since the tap)
-  const songTime = () => { const t = clock ? clock() : null; return t != null && t > 0 ? t : (performance.now() - startedAt) / 1000; };
+  const songTime = () => { const t = clock ? clock() : null; return t != null && t > 0 ? t : LION_START_S + (performance.now() - startedAt) / 1000; };
   // Kept on the song lightly: a phone pays for every change of a video's speed (and every play()), so
   // nothing is touched while the lion roars; it's checked twice a second, the speed only nudged
   // (to one of three settings) when it has really drifted, and a jump only when it's far off.

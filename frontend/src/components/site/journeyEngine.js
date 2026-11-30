@@ -31,7 +31,7 @@
 // own fixed frame, so Safari's toolbars never collapse and nothing jumps on the first scroll; the
 // stages are max(100lvh, 100vh) tall and are measured by their own size, never the live window
 // height; the copy sits in 100svh (what's visible with the toolbars showing); the vignette.
-import { sound, tilt, requestMotion, LION_DROP_S } from "@/utils/sound";
+import { sound, tilt, requestMotion, LION_DROP_S, LION_START_S } from "@/utils/sound";
 import { LAYLO_URL } from "@/data/site";
 import { createFinale, FINALE } from "./finale";
 
@@ -892,7 +892,7 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
   let songLed = false;
   function awaitDrop() {
     const since = (performance.now() - summonAt) / 1000, t = sound.lionTime();
-    if (t != null && t > 0.02) {
+    if (t != null && t > LION_START_S + 0.02) {   // (the song is really playing: past where the tap starts it)
       songLed = true;
       if (!root.classList.contains("charging") && !roaring && t >= LION_DROP_S - CHARGE_MS / 1000) roar();   // the charge
       if (t >= LION_DROP_S - ROAR_EARLY_S) { songLed = false; return roar(true); }                           // the roar, on the K
@@ -900,7 +900,7 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
     }
     // sound off, or it never starts: by the clock from the tap (a slow start is waited for a while)
     const lead = Math.max(CHARGE_MS / 1000, (FOCUS_MS + CHARGE_MS) / 1000 - since);
-    if ((t == null && since >= LION_DROP_S - lead) || since > 2.5) { songLed = false; return roar(); }
+    if ((t == null && since >= LION_DROP_S - LION_START_S - lead) || since > 2) { songLed = false; return roar(); }
     requestAnimationFrame(awaitDrop);
   }
   function release() {
