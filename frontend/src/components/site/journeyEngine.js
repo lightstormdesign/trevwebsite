@@ -445,7 +445,23 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
   // its status bar and toolbar, as on a normal page)
   // (while the homepage is up, every fixed layer becomes page content too, or Safari still paints its strips;
   // the tap puts them back: the transition and the world stay fixed, smooth)
-  if (!/[?&]flow=0/.test(location.search) && start === "hero") docEl0().classList.add("tj-flowHero", "tj-heroPhase");   // (the default; ?flow=0 for the old fixed homepage)
+  if (!/[?&]flow=0/.test(location.search) && start === "hero") docEl0().classList.add("tj-flowHero", "tj-heroPhase");
+  // Test switches for a phone we can't reproduce (sent as links): ?lite=1 no animals, 2 no overlays,
+  // 3 the painted layers not held as separate layers, 4 all three; ?lite=info shows the phone's details
+  const liteM = location.search.match(/[?&]lite=(\w+)/);
+  if (liteM) {
+    const v = liteM[1], lite = v === "4" ? ["1", "2", "3"] : [v];
+    lite.forEach((n) => docEl0().classList.add(`tj-lite-${n}`));
+    off.push(() => lite.forEach((n) => docEl0().classList.remove(`tj-lite-${n}`)));
+    if (v === "info") {
+      let gpu = "?";
+      try { const g = document.createElement("canvas").getContext("webgl"); const x = g && g.getExtension("WEBGL_debug_renderer_info"); gpu = x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : (g ? g.getParameter(g.RENDERER) : "no webgl"); } catch (e) { /* none */ }
+      const box = document.createElement("div");
+      box.style.cssText = "position:fixed;left:8px;right:8px;bottom:70px;z-index:99999;background:rgba(0,0,0,.85);color:#fff;font:12px/1.4 monospace;padding:10px;border-radius:8px;word-break:break-all;pointer-events:none";
+      box.textContent = `${navigator.userAgent} | memory: ${navigator.deviceMemory || "?"} GB | cores: ${navigator.hardwareConcurrency || "?"} | gpu: ${gpu} | screen: ${innerWidth}x${innerHeight} @${devicePixelRatio}`;
+      document.body.appendChild(box); off.push(() => box.remove());
+    }
+  }   // (the default; ?flow=0 for the old fixed homepage)
   // ...and leaving the homepage before the tap (the menu, the name) takes them off again: html.tj-heroPhase
   // holds the page still (overflow: hidden), so the next page wouldn't scroll at all
   off.push(() => docEl0().classList.remove("tj-flowHero", "tj-heroPhase"));

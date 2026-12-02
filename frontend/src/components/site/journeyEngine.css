@@ -1394,3 +1394,9 @@ html.tj-heroPhase .tj-scroller { pointer-events: none; }
 .tj-cr-lion .geo .gi { background-image: var(--tj-aura-geo-lion); }
 .tj-cr-butterfly.landed .geo .gi, .tj-cr-cocoon .geo .gi { background-image: var(--tj-aura-geo-white); }
 .tj-cr-owl .geo { display: block; -webkit-mask-image: none; mask-image: none; background: var(--tj-aura-geo-owl) center / 100% 100% no-repeat; }
+
+/* test switches (?lite=N, journeyEngine.js): for finding what a phone we can't reproduce fails to draw */
+html.tj-lite-1 .tj-cr, html.tj-lite-1 .tj-bison { display: none !important; }
+html.tj-lite-2 .tj-veil, html.tj-lite-2 .tj-vignette, html.tj-lite-2 .tj-sight, html.tj-lite-2 .tj-rain, html.tj-lite-2 .tj-dust,
+html.tj-lite-2 .film-grain-frame, html.tj-lite-2 .tj-sunset, html.tj-lite-2 .tj-homeward { display: none !important; }
+html.tj-lite-3 .tj-world img, html.tj-lite-3 .tj-world canvas { will-change: auto !important; }
