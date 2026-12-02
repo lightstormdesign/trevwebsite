@@ -1095,7 +1095,7 @@ html.tj-flier-hover, html.tj-flier-hover * { cursor: pointer; }
 .tj-bison.is-on .pose img { filter: drop-shadow(0 0 1px rgba(255,240,190,1)) drop-shadow(0 0 8px rgba(255,210,120,.8)); }
 
 /* the juniper's painting ends in a straight line at its top: dissolve it into the sky instead */
-.tj-lyr-juniper { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%); mask-image: linear-gradient(to bottom, transparent 0, #000 7%); }
+/* (baked into w3-juniper.webp now, no mask: a masked painted layer was the last mask left in the world) */
 
 /* "My Story", calling: a slow, slight swell and glow (no shake); the arrow keeps its gentle drop */
 .tj-progressHint.call span, .tj-progressHint.call svg { animation: tj-hintCall 2.6s ease-in-out infinite; }
@@ -1400,3 +1400,4 @@ html.tj-lite-1 .tj-cr, html.tj-lite-1 .tj-bison { display: none !important; }
 html.tj-lite-2 .tj-veil, html.tj-lite-2 .tj-vignette, html.tj-lite-2 .tj-sight, html.tj-lite-2 .tj-rain, html.tj-lite-2 .tj-dust,
 html.tj-lite-2 .film-grain-frame, html.tj-lite-2 .tj-sunset, html.tj-lite-2 .tj-homeward { display: none !important; }
 html.tj-lite-3 .tj-world img, html.tj-lite-3 .tj-world canvas { will-change: auto !important; }
+html.tj-lite-5 .tj-cloud, html.tj-lite-5 .tj-rim { display: none !important; }

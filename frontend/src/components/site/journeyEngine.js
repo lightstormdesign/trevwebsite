@@ -447,10 +447,10 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
   // the tap puts them back: the transition and the world stay fixed, smooth)
   if (!/[?&]flow=0/.test(location.search) && start === "hero") docEl0().classList.add("tj-flowHero", "tj-heroPhase");
   // Test switches for a phone we can't reproduce (sent as links): ?lite=1 no animals, 2 no overlays,
-  // 3 the painted layers not held as separate layers, 4 all three; ?lite=info shows the phone's details
+  // 3 the painted layers not held as separate layers, 4 all three, 5 only the painted layers (no clouds, no rim light); ?lite=info shows the phone's details
   const liteM = location.search.match(/[?&]lite=(\w+)/);
   if (liteM) {
-    const v = liteM[1], lite = v === "4" ? ["1", "2", "3"] : [v];
+    const v = liteM[1], lite = v === "4" ? ["1", "2", "3"] : v === "5" ? ["1", "2", "3", "5"] : [v];
     lite.forEach((n) => docEl0().classList.add(`tj-lite-${n}`));
     off.push(() => lite.forEach((n) => docEl0().classList.remove(`tj-lite-${n}`)));
     if (v === "info") {
@@ -666,7 +666,7 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
   // the sunset's dusk: a plain tinted sheet over the world, see-through to 6% at most (it was a full-size
   // canvas, a whole extra drawing surface held in graphics memory, for one flat colour)
   const sunsetEl = document.createElement("div"); sunsetEl.className = "tj-sunset";
-  const rimEl = document.createElement("img");
+  const rimEl = document.createElement("img"); rimEl.className = "tj-rim";
   let aboutVideo = null;
 
   function onLayer() { if (++layersLoaded >= layersWanted) layersReady = true; }
@@ -1244,10 +1244,10 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     rimEl.addEventListener("load", onLayer, { once: true }); rimEl.addEventListener("error", onLayer, { once: true });
     rimEl.src = A + "w3-rim.webp";
     for (const L of LAYERS) {
-      L.el = L.key === "bison" ? bisonRig(L) : img(`${A}w3-${L.key}.webp`, L.w); L.el.classList.add(`tj-lyr-${L.key}`); world.appendChild(L.el);
+      L.el = L.key === "bison" ? bisonRig(L) : img(`${A}w3-${L.key}.webp${L.key === "juniper" ? "?v=2" : ""}`, L.w); L.el.classList.add(`tj-lyr-${L.key}`); world.appendChild(L.el);
       if (L.key === "mountains") world.appendChild(rimEl);
       for (const c of CLOUDS) if (c.after === L.key) {
-        c.el = img(A + c.src, c.w); c.el.style.opacity = c.op; world.appendChild(c.el);
+        c.el = img(A + c.src, c.w); c.el.classList.add("tj-cloud"); c.el.style.opacity = c.op; world.appendChild(c.el);
       }
       for (const c of CREATURES) if (!c.top && (c.layer || c.after) === L.key) { c.el = creatureEl(c); world.appendChild(c.el); }
     }
