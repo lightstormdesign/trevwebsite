@@ -385,6 +385,11 @@ const ALIGN_MS = 600;
 // spot (no camera tracking); full until 2.51 s, gone by 4.01 s on the video's own clock (FINALE.rings)
 const RING_PULSES = 0, RING_PULSE_GAP_MS = 450;   // (none: only the roar's own rings, carried over the video so it doesn't cut them off)   // the world eases onto the finale video's frame over this, from the lion's tap
 const TOTEMS_FROM = 0.7;   // the totems (and their quest) fade in this far down the descent
+// Android: the painted layers (and the bison's pictures) as canvases, kept as whole pictures outside the tile budget
+// Chrome on some Android phones runs short of (it dropped tiles: holes, misplaced patches, unmasked boxes; reproduced
+// here with a squeezed budget, gone with canvases). Elsewhere images, as before (?cv=1 / ?cv=0 force either way)
+const LAYER_CANVAS = typeof location !== "undefined" && (/[?&]cv=1/.test(location.search)
+  || (!/[?&]cv=0/.test(location.search) && /Android/i.test(navigator.userAgent)));
 const MANDALA_BEHIND = !(typeof location !== "undefined" && /[?&]mandala=front/.test(location.search));   // (behind the tree cutouts; ?mandala=front for the old way)
 const TREE_TILT_PX = [7, 4];   // the portal's tree cutouts drift this far (screen px) at full tilt, with TREV (he moves most)
 const GLIDE_MS = 2600;   // the glide down to "My Story" once the card is closed
@@ -503,7 +508,7 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
       <img class="tj-heroMark" src="${A}trev-t-sun.webp?v=2" alt="TREV" width="792" height="1040">
       <div class="tj-flower tj-mandala" aria-hidden="true"><div class="in"><div class="breathe"><div class="turn"><img class="glow" src="${A}trev-bison-mandala-line.webp" alt=""><img src="${A}trev-bison-mandala-line.webp" alt=""></div></div></div></div>
     </div>` : ""}
-    <div class="tj-vignette" aria-hidden="true"><div class="sides"></div><div class="top"></div></div>
+    <div class="tj-vignette" aria-hidden="true"><canvas class="vigCv"></canvas></div>
     <div class="tj-lionFocus" aria-hidden="true"><i style="background-image:url(/trev-grain.webp)"></i></div>
     <div class="tj-aboutBg" aria-hidden="true" data-mood="open"><i class="still phone"></i><i class="still desk"></i><i class="tone"></i>
       ${["open", "memory", "mirage", "low", "warm", "sunset", "open2", "stage", "kingdom"].map((m) => `<i class="mood m-${m}"></i>`).join("")}<i class="photo soft"></i><i class="photo sharp"></i><i class="lion"></i></div>
@@ -1269,14 +1274,25 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
       el.addEventListener("load", onLayer, { once: true }); el.addEventListener("error", onLayer, { once: true });
       el.src = src; return el;
     };
+    // each painted layer as a canvas holding the painting at its own resolution: the phone keeps it as one picture,
+    // where an image is redrawn in tiles at the screen's full sharpness, tiles a phone short of graphics memory
+    // drops (the holes and misplaced patches some Android phones showed)
+    const layerCanvas = (src, w) => {
+      const cv = document.createElement("canvas"), im = new Image(); cv.style.width = w + "px"; im.decoding = "async";
+      im.onload = () => {
+        cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.style.height = (w * im.naturalHeight / im.naturalWidth).toFixed(1) + "px";
+        cv.getContext("2d").drawImage(im, 0, 0); onLayer(); };
+      im.onerror = onLayer; im.src = src; return cv;
+    };
     rimEl.alt = ""; Object.assign(rimEl.style, { width: RIM.w + "px", mixBlendMode: "screen", opacity: 0 });
     rimEl.addEventListener("load", onLayer, { once: true }); rimEl.addEventListener("error", onLayer, { once: true });
     rimEl.src = A + "w3-rim.webp";
     for (const L of LAYERS) {
-      L.el = L.key === "bison" ? bisonRig(L) : img(`${A}w3-${L.key}.webp${L.key === "juniper" ? "?v=2" : ""}`, L.w); L.el.classList.add(`tj-lyr-${L.key}`); world.appendChild(L.el);
+      const lsrc = `${A}w3-${L.key}.webp${L.key === "juniper" ? "?v=2" : ""}`;
+      L.el = L.key === "bison" ? bisonRig(L) : (LAYER_CANVAS ? layerCanvas(lsrc, L.w) : img(lsrc, L.w)); L.el.classList.add(`tj-lyr-${L.key}`); world.appendChild(L.el);
       if (L.key === "mountains") world.appendChild(rimEl);
       for (const c of CLOUDS) if (c.after === L.key) {
-        c.el = img(A + c.src, c.w); c.el.classList.add("tj-cloud"); c.el.style.opacity = c.op; world.appendChild(c.el);
+        c.el = LAYER_CANVAS ? layerCanvas(A + c.src, c.w) : img(A + c.src, c.w); c.el.classList.add("tj-cloud"); c.el.style.opacity = c.op; world.appendChild(c.el);
       }
       for (const c of CREATURES) if (!c.top && (c.layer || c.after) === L.key) { c.el = creatureEl(c); world.appendChild(c.el); }
     }
@@ -1287,6 +1303,14 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
       + `<path class="core" pathLength="1" d="M438 1300 C 425 1250 400 1190 392 1150 S 470 1060 530 1000 S 520 900 488 820 S 462 700 458 640 S 456 590 456 575"/></svg>`);
     homeward = world.lastChild;
     for (const c of CREATURES) if (c.top) { c.el = creatureEl(c); world.appendChild(c.el); }
+    // the bison's pictures as canvases too (same classes and styles), for the same reason as the layers
+    if (LAYER_CANVAS) for (const im of [...world.querySelectorAll(".tj-bison img")]) {   // (the bison: a dozen pieces, the one that faded)
+      const cv = document.createElement("canvas"); cv.className = im.className; cv.style.cssText = im.style.cssText;
+      if (im.alt) { cv.setAttribute("role", "img"); cv.setAttribute("aria-label", im.alt); } else cv.setAttribute("aria-hidden", "true");
+      const draw = () => { if (!im.naturalWidth) return; cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext("2d").drawImage(im, 0, 0); };
+      if (im.complete && im.naturalWidth) draw(); else im.addEventListener("load", draw, { once: true });
+      im.replaceWith(cv);
+    }
     $(".tj-side").style.backgroundImage = `url(${A}w3-sky.webp)`;
     buildAbout();
   }
@@ -1438,6 +1462,24 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
   // clock), then down to 15% through the descent, coming back as you scroll up; one opacity, set only
   // when it changes
   let vigShown = -1;
+  // the vignette (top and sides) drawn once into a small canvas the screen stretches: two soft gradients, so a
+  // quarter-size picture looks the same, and it's kept as one picture, not tiles a phone short of memory drops
+  const vigCv = vignette.querySelector(".vigCv");
+  function drawVignette() {
+    const W = innerWidth, H = Math.max(innerHeight, vignette.clientHeight || 0), svh = innerHeight, q = 4;
+    const cw = Math.max(8, Math.ceil(W / q)), ch = Math.max(8, Math.ceil(H / q)); vigCv.width = cw; vigCv.height = ch;
+    const g = vigCv.getContext("2d"), sh = svh / H;
+    // sides: radial-gradient(ellipse 85% 75% at 50% 48%, transparent 52%, rgba(10,4,4,.45) 100%), over 100svh
+    g.save(); g.beginPath(); g.rect(0, 0, cw, ch * sh); g.clip();
+    g.translate(cw * 0.5, ch * sh * 0.48); g.scale(cw * 0.85, ch * sh * 0.75);
+    const rg = g.createRadialGradient(0, 0, 0, 0, 0, 1); rg.addColorStop(0, "rgba(10,4,4,0)"); rg.addColorStop(0.52, "rgba(10,4,4,0)"); rg.addColorStop(1, "rgba(10,4,4,0.45)");
+    g.fillStyle = rg; g.fillRect(-3, -3, 6, 6); g.restore();
+    // top: linear-gradient(to bottom, rgba(10,4,4,.49) 0%, rgba(10,4,4,.28) 42%, transparent 100%), 46svh tall
+    const th = ch * sh * 0.46, lg = g.createLinearGradient(0, 0, 0, th);
+    lg.addColorStop(0, "rgba(10,4,4,0.49)"); lg.addColorStop(0.42, "rgba(10,4,4,0.28)"); lg.addColorStop(1, "rgba(10,4,4,0)");
+    g.fillStyle = lg; g.fillRect(0, 0, cw, th);
+  }
+  drawVignette(); on(window, "resize", drawVignette);
   const setVignette = (o) => { if (Math.abs(o - vigShown) > 0.004) { vigShown = o; vignette.style.opacity = o.toFixed(3); } };
   let worldAt = 0;   // when the world opened (s)
   // the text-list bubble: rises in BUBBLE_AFTER_MS after the world opens; closed, it stays closed this visit
