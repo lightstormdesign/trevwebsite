@@ -684,7 +684,10 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     const src = `${A}w3-bison-body.webp`, tail = `${A}w3-bison-tail.webp`;
     const rig = document.createElement("div");
     rig.className = "tj-bison"; rig.style.width = L.w + "px";
-    rig.style.setProperty("--sil", `url("${src}")`); rig.style.setProperty("--tail", `url("${tail}")`);
+    // his outline, shadow and pulse: baked images cut to his shape (they were masked copies, and some Android
+    // phones drew those masks as plain cream rectangles round him)
+    const silVars = (n) => ["outline", "shadow", "pulse"].map((x) => `--sil-${x}:url(&quot;${A}w3-bison-${n}-${x}.webp?v=1&quot;)`).join(";");
+    rig.style.cssText += ";" + silVars("body").replace(/&quot;/g, '"') + `;--tail-outline:url("${A}w3-bison-tail-outline.webp?v=1")`;
     rig.innerHTML = `
       ${sacredAura()}
       <div class="pulse" aria-hidden="true"></div><div class="pulse" aria-hidden="true" style="animation-delay:2s"></div>
@@ -693,7 +696,7 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
       <div class="shadow" aria-hidden="true"></div><div class="outline" aria-hidden="true"></div>
       <div class="tail" aria-hidden="true"><div class="tailOutline"></div><img class="tailImg" src="${tail}" alt="" decoding="async"></div>
       <img class="body" alt="The white bison" decoding="async">
-      ${["graze", "up"].map((k) => `<div class="pose ${k}" style="--sil:url(&quot;${A}w3-bison-${k}.webp?v=2&quot;)" aria-hidden="true"><i class="pulse"></i><i class="shadow"></i><i class="outline"></i><img src="${A}w3-bison-${k}.webp?v=2" alt="" decoding="async"></div>`).join("")}
+      ${["graze", "up"].map((k) => `<div class="pose ${k}" style="${silVars(k)}" aria-hidden="true"><i class="pulse"></i><i class="shadow"></i><i class="outline"></i><img src="${A}w3-bison-${k}.webp?v=2" alt="" decoding="async"></div>`).join("")}
       <img class="grass" src="${A}trev-world-grass.webp" alt="" decoding="async">`;   // the tuft he grazes, at his nose
     const body = rig.querySelector(".body");
     body.addEventListener("load", onLayer, { once: true }); body.addEventListener("error", onLayer, { once: true });
@@ -1149,8 +1152,34 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     else if (c.kind === "leaf") body.innerHTML = `<img src="${A + c.src}" alt="">`;
     else if (c.kind === "falls") {   // streaks running down, seen only through the falls' own water
       body.style.height = c.h + "px";
-      body.style.setProperty("--water", `url("${A}trev-world-falls-mask.webp")`);
-      body.innerHTML = `<div class="flow" style="background-image:url(${A}trev-world-falls-streaks.webp)"></div>`;
+      // drawn on a small canvas: the streaks, then cut to the water's shape (it was a moving texture behind an
+      // image mask, a mask some Android phones fail to draw)
+      const W = c.w, H = c.h, cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.className = "flowCv";
+      body.appendChild(cv);
+      const g = cv.getContext("2d"), streaks = new Image(), water = new Image();
+      let pat = null, ready = 0, shown = -1;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now();
+      const draw = (now) => {
+        if (!el.isConnected) return;
+        if (ready === 2 && !el.classList.contains("tj-off") && document.visibilityState === "visible") {
+          const off = still ? 0 : Math.round(((now - t0) / 1600 * 256) % 256);   // (the old animation: 256px every 1.6s)
+          if (off !== shown) {
+            shown = off;
+            g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, W, H);
+            g.setTransform(1, 0, 0, 1, 0, off - 256); g.fillStyle = pat; g.fillRect(0, 0, W, H + 256); g.setTransform(1, 0, 0, 1, 0, 0);
+            g.globalCompositeOperation = "destination-in"; g.drawImage(water, 0, 0, W, H);
+          }
+        }
+        if (!still || shown < 0) requestAnimationFrame(draw);
+      };
+      const loaded = () => {
+        if (++ready < 2) return;
+        pat = g.createPattern(streaks, "repeat");
+        if (pat.setTransform) pat.setTransform(new DOMMatrix().scale(64 / streaks.naturalWidth, 256 / streaks.naturalHeight));   // (the tile was 64x256)
+        requestAnimationFrame(draw);
+      };
+      streaks.onload = loaded; water.onload = loaded;
+      streaks.src = `${A}trev-world-falls-streaks.webp`; water.src = `${A}trev-world-falls-mask.webp`;
     } else body.innerHTML = "<span></span>";
     el.appendChild(body);
     return el;

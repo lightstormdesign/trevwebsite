@@ -542,19 +542,19 @@ html.tj-menuOpen .tj-sound.tj-soundFixed { z-index: 62; }
 /* tapped: her aura flares and goes with her as she flies off (rides on the frames' box) */
 .tj-cr-perch.flying .glow { animation: none; opacity: .72; }
 .tj-cr-perch.flying .geo { animation: none; opacity: .56; }
-.tj-bison .pulse, .tj-bison .shadow, .tj-bison .outline { inset: 0;
-  -webkit-mask-image: var(--sil); mask-image: var(--sil); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
-.tj-bison .pulse { background: radial-gradient(closest-side, rgba(255,240,200,.95), rgba(243,205,120,.8)); transform-origin: 50% 55%;
+/* (baked: w3-bison-*-outline/shadow/pulse.webp, his shape in these same colours; no masks) */
+.tj-bison .pulse, .tj-bison .shadow, .tj-bison .outline { inset: 0; background: center / 100% 100% no-repeat; }
+.tj-bison .outline { background-image: var(--sil-outline); } .tj-bison .shadow { background-image: var(--sil-shadow); } .tj-bison .pulse { background-image: var(--sil-pulse); }
+.tj-bison .pulse { transform-origin: 50% 55%;
   opacity: 0; will-change: transform, opacity; animation: tj-bisonPulse 4s ease-out infinite; }
 @keyframes tj-bisonPulse { 0% { transform: scale(1); opacity: 0; } 12% { opacity: .55; } 100% { transform: scale(1.3); opacity: 0; } }
-.tj-bison .shadow { background: rgba(28,18,8,.9); transform: scale(1.05); transform-origin: 50% 58%; opacity: .32; }
-.tj-bison .outline { background: rgba(255,226,150,.95); transform: scale(1.018); transform-origin: 50% 52%; opacity: .75; }
+.tj-bison .shadow { transform: scale(1.05); transform-origin: 50% 58%; opacity: .32; }
+.tj-bison .outline { transform: scale(1.018); transform-origin: 50% 52%; opacity: .75; }
 .tj-bison .body { position: relative; display: block; width: 100%; height: auto; transition: filter .6s ease; }
 /* the tail (cut from the painting) swishes now and then, pivoting at the rump (Burnell's deer tail) */
 .tj-bison .tail { inset: 0; transform-origin: 10.5% 37.4%; animation: tj-bisonTail 6.5s ease-in-out infinite; }
 .tj-bison .tailImg { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter .6s ease; }
-.tj-bison .tailOutline { position: absolute; inset: 0; background: rgba(255,226,150,.95); transform: scale(1.018); transform-origin: 50% 52%; opacity: .75;
-  -webkit-mask-image: var(--tail); mask-image: var(--tail); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.tj-bison .tailOutline { position: absolute; inset: 0; background: var(--tail-outline) center / 100% 100% no-repeat; transform: scale(1.018); transform-origin: 50% 52%; opacity: .75; }
 @keyframes tj-bisonTail {
   0%, 30%, 52%, 100% { transform: rotate(0deg); }
   35% { transform: rotate(22deg); }
@@ -635,8 +635,8 @@ html.tj-owl-hover, html.tj-owl-hover * { cursor: pointer; }
 html.tj-flier-hover, html.tj-flier-hover * { cursor: pointer; }
 @keyframes tj-flutter { from { transform: scaleX(1); } to { transform: scaleX(.26); } }
 /* the falls: streaks of light running down, seen only through the painted water */
-.tj-cr-falls .tj-crBody { transform: none; overflow: hidden; opacity: .55;
-  -webkit-mask: var(--water) 0 0 / 100% 100% no-repeat; mask: var(--water) 0 0 / 100% 100% no-repeat; }
+.tj-cr-falls .tj-crBody { transform: none; overflow: hidden; opacity: .55; }
+.tj-cr-falls .flowCv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .tj-cr-falls .flow { position: absolute; left: 0; right: 0; top: -256px; bottom: 0; background-size: 64px 256px; background-repeat: repeat;
   will-change: transform; animation: tj-falls 1.6s linear infinite; }
 @keyframes tj-falls { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 256px, 0); } }
@@ -1401,3 +1401,6 @@ html.tj-lite-2 .tj-veil, html.tj-lite-2 .tj-vignette, html.tj-lite-2 .tj-sight, 
 html.tj-lite-2 .film-grain-frame, html.tj-lite-2 .tj-sunset, html.tj-lite-2 .tj-homeward { display: none !important; }
 html.tj-lite-3 .tj-world img, html.tj-lite-3 .tj-world canvas { will-change: auto !important; }
 html.tj-lite-5 .tj-cloud, html.tj-lite-5 .tj-rim { display: none !important; }
+/* (the bison's "outline" and "shadow" parts share names with Tailwind utilities, which give them a solid outline
+   and a box shadow; the masks used to clip those away, so they're reset here) */
+.tj-bison .outline, .tj-bison .shadow, .tj-bison .pulse, .tj-bison .tailOutline { outline: none; box-shadow: none; }
