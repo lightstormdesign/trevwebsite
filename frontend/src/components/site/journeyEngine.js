@@ -1723,11 +1723,11 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
       const p = new Image(); p.onload = done; p.onerror = done; p.src = A + P.poster;
       const img = new Image();
       img.onload = () => {
+        // (the plain image is placed in both cases: it's what fades out at the tap, see swapMeToImg)
+        meImg.src = img.src;
+        Object.assign(meImg.style, { left: set.cut.x + "px", top: set.cut.y + "px", width: set.cut.w + "px", height: set.cut.h + "px" });
         if (gl || initGL()) { buildMesh(img); canvas.hidden = false; meImg.hidden = true; }
-        else {
-          canvas.hidden = true; meImg.hidden = false; meImg.src = img.src;
-          Object.assign(meImg.style, { left: set.cut.x + "px", top: set.cut.y + "px", width: set.cut.w + "px", height: set.cut.h + "px" });
-        }
+        else { canvas.hidden = true; meImg.hidden = false; }
         done();
       };
       img.src = A + set.cut.src + MV;
@@ -1854,7 +1854,8 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
       if (readyAt && now - readyAt > (still ? 0 : ENTER_AFTER_MS) && !leaving) enter.classList.add("show");
       // never lifts off the bottom edge: back, he sinks a little below it; forward, he rises and grows
       // (about his bottom edge). One rigid photo: his face never warps
-      drawMe(px * ME_PX * ME_SIDE * m / k, (1 - near) * ME_PX * 0.585 * m / k, 0);
+      meAt = [px * ME_PX * ME_SIDE * m / k, (1 - near) * ME_PX * 0.585 * m / k];
+      drawMe(meAt[0], meAt[1], 0);
       const sc = (1 + ME_SCALE * near * m).toFixed(4);
       if (sc !== meScale) { meScale = sc; (gl ? canvas : meImg).style.transform = `scale(${sc})`; }
       // the trees: they only grow (no sliding), each from its own edge of the frame, in step with him and
@@ -2006,6 +2007,7 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     let inMemory = false, fetching = false;
     function onEnter() {
       if (leaving) return; leaving = true;
+      swapMeToImg();   // (the photo in the canvas's place: it holds still and fades smoothly from here)
       unlayer();   // (the journey starts: the floating layer settles back)
       window.scrollTo(0, 0); docEl.classList.remove("tj-heroPhase"); lockPage(); remeasure();   // (the fixed layers fixed again, the page locked)
       sound.enter(); haptic(15);
@@ -2037,13 +2039,25 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     layout();
     // TREV fades out over FADE_ME_MS from the moment the video starts, set frame by frame (a CSS
     // transition on the WebGL canvas didn't show on iPhone: it held, then cut)
-    let fadeFrom = 0, faded = false;
+    // Now: at the tap the WebGL canvas gives way to the plain photo, placed exactly where the canvas drew him
+    // (one rigid picture: the same offset and scale), and the photo fades by a CSS transition, which the phone
+    // runs on its own, smoothly, even while the page is busy starting the video (in Low Power Mode, fading
+    // frame by frame from the page stalled, then dropped in steps)
+    let fadeFrom = 0, faded = false, fadeStarted = false, meAt = [0, 0];
+    function swapMeToImg() {
+      if (!gl || canvas.hidden) return;   // (no WebGL: the photo is already what's showing)
+      meImg.style.transform = `scale(${meScale || 1}) translate(${meAt[0].toFixed(2)}px, ${meAt[1].toFixed(2)}px)`;
+      meImg.style.opacity = "1"; meImg.hidden = false; canvas.hidden = true;
+    }
     function fadeMe(now) {
       if (!fadeFrom || faded) return;
-      const o = Math.max(0, 1 - (now - fadeFrom) / FADE_ME_MS);
-      canvas.style.opacity = meImg.style.opacity = o.toFixed(3);
-      if (o < 0.5) docEl.classList.remove("tj-face-grain");
-      if (o === 0 && playing) { faded = true; heroEl.hidden = true; }
+      if (!fadeStarted) {
+        fadeStarted = true; swapMeToImg();
+        void meImg.offsetWidth;   // (its starting opacity applied first, so the transition runs)
+        meImg.style.transition = `opacity ${FADE_ME_MS}ms ease-out`; meImg.style.opacity = "0";
+        later(() => docEl.classList.remove("tj-face-grain"), FADE_ME_MS / 2);
+      }
+      if (now - fadeFrom >= FADE_ME_MS + 80 && playing) { faded = true; heroEl.hidden = true; }
     }
     return {
       frame(now) {
