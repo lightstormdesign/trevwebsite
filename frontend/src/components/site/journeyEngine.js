@@ -275,14 +275,7 @@ const CREATURES = [
 ];
 const BISON_TAP_S = 4, BISON_UP_MS = 4000;   // its first tap: head up this long (never to you), then back to grazing      // a tap lights the bison's aura this long (Burnell's deer: TAP_S)
 // Flower of Life centres: a hexagonal lattice of circles out to three rings (as on Burnell's deer)
-const FLOWER = (() => {
-  const pts = [];
-  for (let q = -3; q <= 3; q++) for (let r = -3; r <= 3; r++) {
-    if (Math.abs(q + r) > 3) continue;
-    pts.push([10 * (q + r / 2), 10 * r * Math.sin(Math.PI / 3)]);
-  }
-  return pts;
-})();
+// (the Flower of Life round each animal is now a baked image: public/journey/trev-aura-geo-*.webp)
 
 // TREV's story (the About copy, his own words): an opening, a prologue and nine chapters, read as an ordinary
 // scrolling page over a still, softened painting of the world (the live world rests while you read).
@@ -636,6 +629,9 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
   const worldStage = $(".tj-worldStage"), world = $(".tj-world");
   const landing = $(".tj-landing"), shade = $(".tj-shade"), veilEl = $(".tj-veil");
   const swordTilt = $(".tj-swordTilt"), swordBeat = $(".tj-emblem .beat"), vignette = $(".tj-vignette");
+  // the animals' baked auras (journeyEngine.css reads these)
+  for (const [k, list] of [["glow", ["gold", "bison", "blue", "lion", "rainbow"]], ["geo", ["gold", "bison", "blue", "lion", "white", "owl"]]])
+    for (const n of list) root.style.setProperty(`--tj-aura-${k}-${n}`, `url(${A}trev-aura-${k}-${n}.webp?v=1)`);
   const aboutBg = $(".tj-aboutBg");
   aboutBg.querySelector(".still.phone").style.backgroundImage = `url(${A}trev-about-world-phone.webp)`;
   aboutBg.querySelector(".still.desk").style.backgroundImage = `url(${A}trev-about-world-desk.webp)`;
@@ -664,9 +660,9 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
   // into the world. Hover (or a tap, for BISON_TAP_S) brightens it all and widens the aura.
   // the golden aura + Flower of Life behind a sacred animal (the bison, the bluebird): each turns
   // slowly, and swells a little above its resting glow and back every 5s, so it reads as tappable
-  const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"><i></i></div><div class="geo">`
-    + `<svg viewBox="-60 -60 120 120" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="rgba(255,236,190,1)" stroke-width="0.3">`
-    + FLOWER.map(([x, y]) => `<circle r="10" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}"/>`).join("") + `</g></svg></div></div>`;
+  // (the glow and the Flower of Life are baked images, turned: they used to be a live colour wheel and live
+// geometry each faded by a mask, and some Android phones drew those masks as plain squares)
+const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"><i></i></div><div class="geo"><i class="gi"></i></div></div>`;
   let bison = null;
   function bisonRig(L) {
     const src = `${A}w3-bison-body.webp`, tail = `${A}w3-bison-tail.webp`;
@@ -1123,8 +1119,7 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
     }
     else if (c.kind === "lizard") body.innerHTML = `<div class="frames"><img class="rest" src="${A}trev-world-lizard-a.webp" alt=""><img class="up" src="${A}trev-world-lizard-b.webp" alt=""></div>`;
     else if (c.kind === "owl") {
-      body.innerHTML = `<div class="aura"><div class="glow"></div><svg class="geo" viewBox="-60 -60 120 120"><g fill="none" stroke="rgba(255,236,190,1)" stroke-width="0.3">`
-        + FLOWER.map(([x, y]) => `<circle r="10" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}"/>`).join("") + `</g></svg></div>`
+      body.innerHTML = `<div class="aura"><div class="glow"></div><i class="geo"></i></div>`   // (its geometry baked: trev-aura-geo-owl.webp)
         + ["away", "closed", "open"].map((k) => `<img class="${k}" src="${A}trev-world-owl-${k}.webp" alt="">`).join("");
       owl = el;
     }
