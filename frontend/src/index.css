@@ -624,7 +624,8 @@ html.tj-inWorld .film-grain { animation: none !important; }   /* (in the scroll 
   background:
     radial-gradient(ellipse 90% 55% at 50% 100%, rgba(255, 226, 168, .95), rgba(240, 170, 90, .6) 38%, transparent 72%),
     linear-gradient(to top, #2a1708 0%, #140b05 45%, #0a0604 100%); }
-.sunrise.rise { pointer-events: auto; opacity: 1; transform: none;
+.sunrise { visibility: hidden; }   /* (released between page changes) */
+.sunrise.rise { pointer-events: auto; opacity: 1; transform: none; visibility: visible;
   transition: transform var(--rise) cubic-bezier(.55, 0, .35, 1), opacity calc(var(--rise) * .6) ease-out; }
 .sunrise.rise.lift { pointer-events: none; opacity: 0; transform: translate3d(0, -8%, 0);
   transition: transform var(--fade) cubic-bezier(.25, .6, .3, 1), opacity var(--fade) ease; }

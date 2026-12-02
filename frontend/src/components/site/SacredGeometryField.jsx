@@ -106,6 +106,8 @@ export const SacredGeometryField = () => {
   // Home included.
   const { pathname } = useLocation();
   const isHome = pathname === "/";
+  // (the home and about journeys cover it completely with their own painting: not drawn there at all)
+  if (pathname === "/" || pathname === "/about") return null;
 
   return (
     <>

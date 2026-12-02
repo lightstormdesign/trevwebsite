@@ -683,6 +683,10 @@ html.tj-flier-hover, html.tj-flier-hover * { cursor: pointer; }
 /* rain: the world darkens and drops fall (opacity and transform only) */
 .tj-rain { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; overflow: hidden; }
 .tj.raining .tj-rain { opacity: 1; }
+/* (not raining: the rain's layers are released, not just see-through; two big animated layers held while
+   invisible were part of what ran some Android phones out of graphics memory, showing stale tiles of the world) */
+.tj:not(.raining) .tj-rain { visibility: hidden; transition: opacity 1.6s ease, visibility 0s linear 1.6s; }
+.tj:not(.raining) .tj-rain .drops { animation-play-state: paused; }
 .tj-rain .dark { position: absolute; inset: 0; background: rgba(12,14,26,.48); }
 .tj-rain .drops { position: absolute; left: -15%; right: -15%; top: -340px; bottom: 0; background-repeat: repeat; background-size: 160px 320px;
   will-change: transform; animation: tj-rainFall .55s linear infinite; opacity: .8; }
@@ -842,7 +846,9 @@ html.tj-flier-hover, html.tj-flier-hover * { cursor: pointer; }
   -webkit-mask-image: radial-gradient(circle at var(--lx, 50%) var(--ly, 58%), transparent calc(var(--tjR) * 1.2), #000 calc(var(--tjR) * 3));
   mask-image: radial-gradient(circle at var(--lx, 50%) var(--ly, 58%), transparent calc(var(--tjR) * 1.2), #000 calc(var(--tjR) * 3)); }
 /* light: the spotlight only fades (opacity, drawn by the phone itself), its circle fixed round him */
-.tj.focus .tj-lionFocus, .tj.charging .tj-lionFocus { opacity: 1; transition: opacity .45s ease; }
+.tj-lionFocus { visibility: hidden; }   /* (released until the lion is tapped) */
+.tj.focus .tj-lionFocus, .tj.charging .tj-lionFocus { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+.tj.roaring .tj-lionFocus { visibility: visible; transition: opacity 1.4s ease, visibility 0s linear 1.4s; }
 .tj.roaring .tj-lionFocus { opacity: 0; transition: opacity 1.4s ease; }
 @media (prefers-reduced-motion: reduce) { .tj.focus .tj-lionFocus, .tj.charging .tj-lionFocus { animation: none; opacity: 1; } }
 /* the charge: the lion draws in a breath (a slight crouch) before the roar; nothing else moves yet */
