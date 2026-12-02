@@ -159,6 +159,7 @@ html.tj-menuOpen .tj-sound.tj-soundFixed { z-index: 62; }
 @media (min-aspect-ratio: 4/5) { .tj-worldEdge { display: block; } }
 .tj-world { position: absolute; left: 0; top: 0; width: 941px; height: 1672px; transform-origin: 0 0; }
 .tj-world img, .tj-world canvas { position: absolute; left: 0; top: 0; will-change: transform; user-select: none; pointer-events: none; }
+.tj-sunset { position: absolute; left: 0; top: 0; width: 941px; height: 1672px; background: rgb(10,12,22); opacity: 0; visibility: hidden; pointer-events: none; }
 .tj-shade { position: absolute; inset: 0; background: #08090b; opacity: 0; pointer-events: none; }
 .tj-veil { position: absolute; inset: 0; pointer-events: none; will-change: opacity; }
 

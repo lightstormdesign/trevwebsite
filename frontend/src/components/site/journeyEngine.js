@@ -651,8 +651,9 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
   const aboutEl = document.createElement("div"); aboutEl.className = "tj-about";
   let worldBuilt = false, layersLoaded = 0, layersReady = false;
   const layersWanted = LAYERS.length + CLOUDS.length + 1;
-  const sunsetEl = document.createElement("canvas"); sunsetEl.width = 941; sunsetEl.height = 1672;
-  const sctx = sunsetEl.getContext("2d");
+  // the sunset's dusk: a plain tinted sheet over the world, see-through to 6% at most (it was a full-size
+  // canvas, a whole extra drawing surface held in graphics memory, for one flat colour)
+  const sunsetEl = document.createElement("div"); sunsetEl.className = "tj-sunset";
   const rimEl = document.createElement("img");
   let aboutVideo = null;
 
@@ -1305,8 +1306,7 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
     const sk = smooth((sunY + SUN_R - ridgeY) / (SUN_R + 64));
     if (sunsetEl._k !== sk.toFixed(4)) {
       sunsetEl._k = sk.toFixed(4);
-      sctx.clearRect(0, 0, 941, 1672);
-      if (sk > 0) { sctx.fillStyle = `rgba(10,12,22,${(0.06 * sk).toFixed(3)})`; sctx.fillRect(0, 0, 941, 1672); }
+      sunsetEl.style.opacity = (0.06 * sk).toFixed(3); sunsetEl.style.visibility = sk > 0 ? "visible" : "hidden";
     }
     const mt = LAYERS[1];
     rimEl.style.transform = `translate3d(${(RIM.x + gx(mt)).toFixed(1)}px, ${(RIM.y + ty0(mt) + gy(mt)).toFixed(1)}px, 0)`;
