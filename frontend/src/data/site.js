@@ -144,6 +144,15 @@ export const MUSIC_PLATFORM_LINKS = [
   { label: "Bandcamp", href: "https://trevworld.bandcamp.com" },
 ];
 
+// "Smoking With Yoda" (its landing page, /smoking-with-yoda and /yoda). The song's own links go here; until
+// they're in, each button opens TREV's artist page on that platform.
+export const YODA_SONG_LINKS = [
+  { label: "Spotify", href: SPOTIFY_ARTIST_URL },
+  { label: "Apple Music", href: "https://music.apple.com/us/artist/trevmental/1713981177" },
+  { label: "YouTube", href: "https://www.youtube.com/@trevmental" },
+  { label: "Bandcamp", href: "https://trevworld.bandcamp.com" },
+];
+
 // EPK: the pills under the player (the same artist links as above)
 export const STREAMING_LINKS = MUSIC_PLATFORM_LINKS;
 

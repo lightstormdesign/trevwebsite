@@ -643,3 +643,59 @@ html.tj-inWorld .film-grain { animation: none !important; }   /* (in the scroll 
 }
 @media (prefers-reduced-motion: reduce) { .print-tilt > img, .print-tilt > video { filter: none !important; } }
 @media (hover: none), (pointer: coarse) { .print-sheen { display: none; } }
+
+/* ---------- Smoking With Yoda (pages/SmokingWithYoda.jsx): the portal clip, then its tunnel breathing behind ---------- */
+.yoda-page { background: #020806; color: #eaf5ef; --yoda: #5dffc0; --yoda-deep: #0b3d2e; }
+.yoda-ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(40, 210, 150, .14), transparent 70%), #020806; }
+.yoda-portal { position: absolute; inset: 0; overflow: hidden; background: #020806; }
+.yoda-portal-still, .yoda-portal-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.yoda-portal-still { opacity: 0; transform-origin: 50% 48%; transition: opacity .6s ease; }
+.yoda-portal-video { transition: opacity .6s ease; }
+.yoda-portal.through .yoda-portal-still { opacity: 1; animation: yoda-breathe 14s ease-in-out infinite; }
+.yoda-portal.through .yoda-portal-video { opacity: 0; }
+@keyframes yoda-breathe { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.12); filter: brightness(1.12); } }
+/* phones: the portal is the whole screen behind the page, dimmed below the fold for the words */
+.yoda-phoneStage { position: fixed; inset: 0; z-index: 0; }
+.yoda-phoneStage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(2,8,6,.15) 0%, rgba(2,8,6,0) 30%, rgba(2,8,6,.55) 62%, rgba(2,8,6,.88) 100%); }
+.yoda-deskPanel { display: none; }
+.yoda-main { padding: 58svh 20px 64px; }
+.yoda-content { max-width: 30rem; margin: 0 auto; }
+/* phones: the words rise in as the portal opens, so the moment itself is watched first */
+@media (max-width: 899px) { .yoda-content { animation: yoda-rise 1.1s cubic-bezier(.2,.7,.2,1) 2.6s both; } }
+@keyframes yoda-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .yoda-content { animation: none !important; } }
+@media (min-width: 900px) {
+  .yoda-phoneStage { display: none; }
+  .yoda-main { display: grid; grid-template-columns: auto minmax(0, 32rem); gap: clamp(32px, 5vw, 80px); align-items: center; justify-content: center;
+    min-height: 100vh; padding: 110px 40px 60px; }
+  .yoda-deskPanel { display: block; position: relative; height: min(82vh, 860px); aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(93, 255, 192, .22), 0 30px 90px rgba(0, 0, 0, .6), 0 0 120px rgba(40, 210, 150, .18); }
+  .yoda-content { margin: 0; }
+}
+.yoda-eyebrow { font: 500 11px/1 "Outfit", sans-serif; letter-spacing: .38em; text-transform: uppercase; color: rgba(173, 255, 222, .8); }
+.yoda-title { margin-top: 14px; font: 600 clamp(40px, 9.5vw, 68px)/1.02 "Cinzel", serif; letter-spacing: .04em; text-transform: uppercase;
+  background: linear-gradient(180deg, #f4fff9 0%, #b8ffe2 45%, #5dffc0 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 18px rgba(93, 255, 192, .35)) drop-shadow(0 2px 10px rgba(0, 0, 0, .6)); }
+.yoda-lede { margin-top: 14px; font: italic 400 clamp(19px, 4.6vw, 22px)/1.4 "Cormorant Garamond", serif; color: rgba(234, 245, 239, .92); text-shadow: 0 1px 10px rgba(0,0,0,.7); }
+.yoda-link { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 13px 14px; border-radius: 999px;
+  font: 500 13px/1 "Outfit", sans-serif; letter-spacing: .06em; color: #eaf5ef; background: rgba(5, 24, 18, .62);
+  border: 1px solid rgba(93, 255, 192, .35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background .25s ease, border-color .25s ease, color .25s ease; }
+.yoda-link:hover { background: rgba(93, 255, 192, .16); border-color: rgba(93, 255, 192, .75); color: #fff; }
+.yoda-quote { text-align: center; font: italic 400 17px/1.3 "Cormorant Garamond", serif; color: rgba(173, 255, 222, .75); }
+.yoda-card { padding: 24px 22px; border-radius: 18px; background: rgba(4, 20, 15, .72); border: 1px solid rgba(93, 255, 192, .25);
+  box-shadow: 0 0 60px rgba(40, 210, 150, .1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.yoda-h2 { font: 600 clamp(22px, 5.6vw, 28px)/1.15 "Cinzel", serif; letter-spacing: .03em; color: #effff8; }
+.yoda-body { font: 300 15px/1.55 "Outfit", sans-serif; color: rgba(234, 245, 239, .85); }
+.yoda-input { flex: 1; min-width: 0; padding: 14px 16px; border-radius: 999px; background: rgba(0, 0, 0, .45); border: 1px solid rgba(93, 255, 192, .35);
+  color: #fff; font: 400 16px/1 "Outfit", sans-serif; outline: none; }
+.yoda-input:focus { border-color: var(--yoda); box-shadow: 0 0 0 3px rgba(93, 255, 192, .18); }
+.yoda-btn { padding: 14px 22px; border-radius: 999px; background: linear-gradient(180deg, #8dffd5, #36d99b); color: #022014;
+  font: 600 13px/1 "Outfit", sans-serif; letter-spacing: .14em; text-transform: uppercase; box-shadow: 0 0 24px rgba(93, 255, 192, .35); transition: transform .2s ease, opacity .2s ease; }
+.yoda-btn:disabled { opacity: .5; box-shadow: none; }
+.yoda-btn:not(:disabled):hover { transform: translateY(-1px); }
+.yoda-fine { font: 300 11px/1.5 "Outfit", sans-serif; color: rgba(234, 245, 239, .55); }
+.yoda-back { font: 400 13px/1 "Outfit", sans-serif; letter-spacing: .08em; color: rgba(173, 255, 222, .8); }
+.yoda-back:hover { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .yoda-portal.through .yoda-portal-still { animation: none; } }

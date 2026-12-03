@@ -10,6 +10,7 @@ import Tour from "@/pages/Tour";
 import Community from "@/pages/Community";
 import Shop from "@/pages/Shop";
 import Gallery from "@/pages/Gallery";
+import SmokingWithYoda from "@/pages/SmokingWithYoda";
 import { TrackingPixel } from "@/components/site/TrackingPixel";
 import { GlowCursor } from "@/components/site/GlowCursor";
 import { SacredGeometryField } from "@/components/site/SacredGeometryField";
@@ -32,7 +33,7 @@ function ScrollToTop() {
 // cursor dimming would sit on top of them.
 function SiteDim() {
   const { pathname } = useLocation();
-  return pathname === "/" || pathname === "/about" ? null : <WorldDim />;
+  return pathname === "/" || pathname === "/about" || pathname === "/smoking-with-yoda" || pathname === "/yoda" ? null : <WorldDim />;
 }
 
 function App() {
@@ -54,6 +55,8 @@ function App() {
           <Route path="/tour" element={<Tour />} />
           <Route path="/community" element={<Community />} />
           <Route path="/shop" element={<Shop />} />
+          <Route path="/smoking-with-yoda" element={<SmokingWithYoda />} />
+          <Route path="/yoda" element={<SmokingWithYoda />} />
         </Routes>
         <SunriseTransition />
         <Magnetic />
