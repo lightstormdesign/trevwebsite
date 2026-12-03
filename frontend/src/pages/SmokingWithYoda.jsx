@@ -106,15 +106,16 @@ export default function SmokingWithYoda() {
       <main className="yoda-main relative z-10">
         <div className="yoda-deskPanel"><Portal framed /></div>
         <div className="yoda-content">
-          <p className="yoda-eyebrow">A new single from TREV</p>
+          <p className="yoda-eyebrow">An interlude by TREV</p>
           <h1 className="yoda-title">Smoking With Yoda</h1>
           <p className="yoda-lede">Out now, it is. Press play, you must.</p>
 
           <div className="mt-8">
             <p className="yoda-eyebrow">Listen, you will</p>
             <div className="mt-4 grid grid-cols-2 gap-3">
-              {YODA_SONG_LINKS.map((l) => (
-                <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className="yoda-link" data-testid="yoda-link">
+              {YODA_SONG_LINKS.map((l, i) => (
+                <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" data-testid="yoda-link"
+                  className={`yoda-link${YODA_SONG_LINKS.length % 2 && i === YODA_SONG_LINKS.length - 1 ? " col-span-2" : ""}`}>
                   {l.label} <ArrowUpRight size={14} />
                 </a>
               ))}
