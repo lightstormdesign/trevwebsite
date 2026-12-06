@@ -133,6 +133,23 @@ export const HERO_CTA = { label: "My Story", to: "/about" };
 
 // Merch lives on Etsy.
 export const SHOP_URL = "https://www.etsy.com/shop/TrevMentalMerch";
+// The Shop's rail (pages/Shop.jsx): PLACEHOLDERS until the real pieces are in. Each: its name, price, cut (tee / long /
+// hoodie / tank), the print drawn on it, its colours (name + hex, the first is shown first) and its Etsy listing (etsy:
+// when set, Buy opens that listing; until then the shop). Swap the drawings for product photos when they're ready.
+export const MERCH = [
+  { id: "kingdom-tee", name: "Kingdom Within Tee", price: "$35", type: "tee", print: "TREV", sub: "THE KINGDOM IS WITHIN", sun: true,
+    colors: [{ name: "Black", hex: "#141210" }, { name: "Bone", hex: "#e8e0cf" }, { name: "Sand", hex: "#c7b08a" }] },
+  { id: "sun-hoodie", name: "Golden Sun Hoodie", price: "$65", type: "hoodie", print: "TREV", sun: true,
+    colors: [{ name: "Black", hex: "#16130f" }, { name: "Moss", hex: "#4a5236" }, { name: "Clay", hex: "#9a5a3a" }] },
+  { id: "prayer-long", name: "Prayerformance Long Sleeve", price: "$45", type: "long", print: "PRAYER", sub: "FORMANCE",
+    colors: [{ name: "Bone", hex: "#ece5d6" }, { name: "Black", hex: "#141210" }] },
+  { id: "i-am-tank", name: "We Are The I Am Tank", price: "$30", type: "tank", print: "I AM", sub: "WE ARE THE I AM",
+    colors: [{ name: "Sand", hex: "#d2bd95" }, { name: "Black", hex: "#141210" }, { name: "Sage", hex: "#8e9a7c" }] },
+  { id: "essence-tee", name: "The Essence Tee", price: "$35", type: "tee", print: "ESSENCE",
+    colors: [{ name: "Clay", hex: "#a5603d" }, { name: "Bone", hex: "#e8e0cf" }, { name: "Black", hex: "#141210" }] },
+  { id: "kingdom-hoodie", name: "Kingdom Tour Hoodie", price: "$70", type: "hoodie", print: "KINGDOM", sub: "2026 TOUR",
+    colors: [{ name: "Bone", hex: "#e6ddca" }, { name: "Black", hex: "#16130f" }] },
+];
 
 // Streaming — artist-level links from the live homepage.
 export const SPOTIFY_ARTIST_ID = "5sqnjjc87Mzyzaldxt9cEV";

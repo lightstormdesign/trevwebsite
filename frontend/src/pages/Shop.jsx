@@ -1,38 +1,179 @@
-import { ArrowUpRight } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
-import { Reveal } from "@/components/site/Reveal";
-import { SHOP_URL } from "@/data/site";
+import { SHOP_URL, MERCH } from "@/data/site";
 
-// Styled shell only — no cart/checkout. TREV's merch lives on Etsy, so this
-// page links out to the real shop.
+// The Kingdom wardrobe: TREV's merch hanging on a gold rail. Tap a piece and it comes forward on its hanger, its
+// colours hanging beside it as tags; arrows move along the rail; Buy opens it on Etsy (where checkout lives).
+// The garments are drawn here (placeholders until the real product photos are in: MERCH in data/site.js).
+
+const SHAPES = {
+  tee: "M62 40 L30 52 L12 88 L36 98 L46 80 L46 214 L154 214 L154 80 L164 98 L188 88 L170 52 L138 40 Q100 62 62 40 Z",
+  long: "M62 40 L30 52 L6 168 L28 172 L46 96 L46 214 L154 214 L154 96 L172 172 L194 168 L170 52 L138 40 Q100 62 62 40 Z",
+  hoodie: "M60 44 Q66 14 100 12 Q134 14 140 44 L170 54 L194 170 L172 174 L154 100 L154 216 L46 216 L46 100 L28 174 L6 170 L30 54 Z",
+  tank: "M70 34 L82 34 Q100 70 118 34 L130 34 Q132 66 152 78 L152 214 L48 214 L48 78 Q68 66 70 34 Z",
+};
+
+function Garment({ item, color, big = false, fit = "h" }) {
+  const shape = SHAPES[item.type] || SHAPES.tee;
+  const ink = item.ink || (isLight(color.hex) ? "#1a1208" : "#e7c98f");
+  return (
+    <svg viewBox="0 -38 200 260" className={`block overflow-visible ${fit === "w" ? "h-auto w-full" : "h-full w-auto"}`} aria-hidden="true">
+      {/* the hanger */}
+      <path d="M100 -36 q10 0 10 9 q0 7 -10 11 L100 -6" fill="none" stroke="#c9a35c" strokeWidth="3" strokeLinecap="round" />
+      <path d="M100 -6 L40 30 Q34 34 40 36 L160 36 Q166 34 160 30 Z" fill="none" stroke="#6b4a2a" strokeWidth="5" strokeLinejoin="round" />
+      <defs>
+        <linearGradient id={`fold-${item.id}-${big ? 1 : 0}`} x1="0" x2="1">
+          <stop offset="0" stopColor="#000" stopOpacity=".28" />
+          <stop offset=".22" stopColor="#000" stopOpacity="0" />
+          <stop offset=".78" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity=".3" />
+        </linearGradient>
+      </defs>
+      <path d={shape} fill={color.hex} />
+      <path d={shape} fill={`url(#fold-${item.id}-${big ? 1 : 0})`} />
+      {item.type === "hoodie" && <path d="M76 48 Q100 76 124 48" fill="none" stroke="#000" strokeOpacity=".25" strokeWidth="3" />}
+      {/* the print */}
+      {item.sun && (
+        <g transform="translate(100 112)" stroke={ink} fill="none" strokeWidth="2.2">
+          <circle r="14" />
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = (i * Math.PI) / 6;
+            return <line key={i} x1={Math.cos(a) * 19} y1={Math.sin(a) * 19} x2={Math.cos(a) * 26} y2={Math.sin(a) * 26} />;
+          })}
+        </g>
+      )}
+      <text x="100" y={item.sun ? 160 : 126} textAnchor="middle" fill={ink} style={{ font: "700 22px Cinzel, Georgia, serif", letterSpacing: ".18em" }}>{item.print}</text>
+      {item.sub && <text x="100" y={item.sun ? 176 : 144} textAnchor="middle" fill={ink} style={{ font: "500 8.5px Cinzel, Georgia, serif", letterSpacing: ".32em" }}>{item.sub}</text>}
+    </svg>
+  );
+}
+function isLight(hex) {
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150;
+}
+
 export default function Shop() {
+  const [open, setOpen] = useState(-1);                       // the piece brought forward (-1: the rail)
+  const [colors, setColors] = useState(() => MERCH.map(() => 0));
+  const [dir, setDir] = useState(0);                          // which way the rail moved (for the slide)
+  const go = useCallback((d) => { setDir(d); setOpen((o) => (o + d + MERCH.length) % MERCH.length); }, []);
+  useEffect(() => {
+    if (open < 0) return undefined;
+    const key = (e) => { if (e.key === "Escape") setOpen(-1); if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); };
+    window.addEventListener("keydown", key);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", key); document.body.style.overflow = ""; };
+  }, [open, go]);
+  const item = open >= 0 ? MERCH[open] : null;
+  const color = item ? item.colors[colors[open]] : null;
+  const pick = (ci) => setColors((c) => c.map((v, i) => (i === open ? ci : v)));
+
   return (
     <div className="starfield relative min-h-screen">
-      {/* Same ambient tint cycle as the Music page, staggered to a different
-          phase so the two pages feel coordinated without moving in lockstep. */}
+      <style>{CSS}</style>
       <div className="ambient-tint-cycle fixed inset-0 z-0" style={{ animationDelay: "-14s" }} />
       <Navbar />
-      <main className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 text-center">
-        <Reveal>
-          <img src="/trev-logo.png" alt="TREV" className="mx-auto h-16 w-auto object-contain opacity-90" />
-          <span className="overline mt-8 block">Shop</span>
-          <h1 className="font-display mt-5 text-4xl font-normal text-[var(--sm-text)] sm:text-5xl">Merch</h1>
-          <p className="font-body mt-4 max-w-md text-sm font-light text-white/60">Available on Etsy.</p>
-        </Reveal>
-        <Reveal delay={0.15}>
-          <a
-            href={SHOP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="shop-etsy-link"
-            className="mt-10 inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-3 font-accent text-xs uppercase tracking-[0.22em] text-white/75 transition-all duration-300 hover:border-[var(--sm-gold)]/60 hover:text-[var(--sm-gold-light)]"
-          >
-            Shop on Etsy <ArrowUpRight size={15} />
-          </a>
-        </Reveal>
+      <main className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col items-center px-4 pb-20 pt-32 text-center">
+        <span className="overline">The Kingdom Wardrobe</span>
+        <h1 className="font-display mt-4 text-4xl font-normal text-[var(--sm-text)] sm:text-5xl">Merch</h1>
+        <p className="font-body mt-3 text-sm font-light text-white/55">Tap a piece to bring it forward.</p>
+
+        {/* the rail */}
+        <div className="sh-rack mt-12 w-full" data-testid="shop-rack">
+          <div className="sh-rail" aria-hidden="true" />
+          <div className="sh-row">
+            {MERCH.map((m, i) => (
+              <button key={m.id} type="button" className="sh-hang" style={{ "--d": `${(i % 4) * -1.3}s` }} onClick={() => { setDir(0); setOpen(i); }}
+                aria-label={`${m.name}, ${m.price}`} data-testid="shop-item">
+                <span className="sh-sway"><Garment item={m} color={m.colors[colors[i]]} fit="w" /></span>
+              </button>
+            ))}
+          </div>
+          <div className="sh-floor" aria-hidden="true" />
+        </div>
+
+        <a href={SHOP_URL} target="_blank" rel="noopener noreferrer" data-testid="shop-etsy-link"
+          className="mt-14 inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-3 font-accent text-xs uppercase tracking-[0.22em] text-white/75 transition-all duration-300 hover:border-[var(--sm-gold)]/60 hover:text-[var(--sm-gold-light)]">
+          The whole shop on Etsy <ArrowUpRight size={15} />
+        </a>
       </main>
+
+      {/* a piece brought forward */}
+      {item && (
+        <div className="sh-focus" role="dialog" aria-label={item.name} onClick={(e) => { if (e.target === e.currentTarget) setOpen(-1); }}>
+          <button type="button" className="sh-close" onClick={() => setOpen(-1)} aria-label="Back to the rail">Close <X size={14} /></button>
+          <button type="button" className="sh-arrow left" onClick={() => go(-1)} aria-label="Previous piece"><ArrowLeft size={18} /></button>
+          <button type="button" className="sh-arrow right" onClick={() => go(1)} aria-label="Next piece"><ArrowRight size={18} /></button>
+          <div key={open} className="sh-stage" style={{ "--from": `${dir * 60}px` }}>
+            <div className="sh-big"><Garment item={item} color={color} big /></div>
+            <div className="sh-tags" role="radiogroup" aria-label="Colour">
+              {item.colors.map((c, ci) => (
+                <button key={c.name} type="button" role="radio" aria-checked={ci === colors[open]} className={`sh-tag${ci === colors[open] ? " on" : ""}`}
+                  style={{ "--c": c.hex, "--i": ci }} onClick={() => pick(ci)}>
+                  <span className="string" /><span className="card"><span>{c.name}</span></span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div key={`t${open}`} className="sh-info">
+            <p className="sh-name">{item.name}</p>
+            <p className="sh-price">{item.price} · {color.name}</p>
+            <a className="sh-buy" href={item.etsy || SHOP_URL} target="_blank" rel="noopener noreferrer" data-testid="shop-buy">Buy on Etsy <ArrowUpRight size={14} /></a>
+          </div>
+        </div>
+      )}
       <Footer />
     </div>
   );
 }
+
+const CSS = `
+.sh-rack { position: relative; padding-top: 18px; }
+.sh-rail { position: absolute; left: 4%; right: 4%; top: 0; height: 7px; border-radius: 6px;
+  background: linear-gradient(180deg, #fff2cf 0%, #d9ae5c 40%, #8a6224 100%); box-shadow: 0 6px 18px rgba(0,0,0,.55), 0 0 22px rgba(227,163,92,.25); }
+.sh-rail::before, .sh-rail::after { content: ""; position: absolute; top: -10px; width: 4px; height: 26px; border-radius: 3px; background: #b88a3e; }
+.sh-rail::before { left: -4px; } .sh-rail::after { right: -4px; }
+.sh-row { display: flex; justify-content: safe center; gap: clamp(2px, 1.4vw, 18px); padding: 0 6%; margin-top: -14px; overflow-x: auto; scrollbar-width: none; }
+.sh-row::-webkit-scrollbar { display: none; }
+.sh-hang { flex: 1 1 0; min-width: 118px; max-width: 220px; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sh-sway { display: block; transform-origin: 50% 0; animation: sh-sway 6s ease-in-out var(--d) infinite alternate; transition: transform .35s cubic-bezier(.2,.7,.2,1), filter .35s ease;
+  filter: drop-shadow(0 18px 18px rgba(0,0,0,.55)); }
+.sh-hang:hover .sh-sway, .sh-hang:focus-visible .sh-sway { animation-play-state: paused; transform: translateY(6px) scale(1.04); filter: drop-shadow(0 22px 22px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(227,163,92,.25)); }
+@keyframes sh-sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+.sh-floor { height: 40px; margin: 6px 10% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(227,163,92,.14), transparent); }
+
+.sh-focus { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: radial-gradient(ellipse at 50% 42%, rgba(40,26,12,.92), rgba(6,5,4,.97) 70%); animation: sh-in .45s ease both; padding: 70px 16px 30px; }
+@keyframes sh-in { from { opacity: 0; } to { opacity: 1; } }
+.sh-stage { position: relative; display: flex; align-items: flex-start; gap: clamp(10px, 3vw, 34px); animation: sh-come .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes sh-come { from { opacity: 0; transform: translateX(var(--from)) translateY(20px) scale(.82); } to { opacity: 1; transform: none; } }
+.sh-big { height: min(58vh, 520px); filter: drop-shadow(0 30px 30px rgba(0,0,0,.6)); transform-origin: 50% 0; animation: sh-settle 2.4s ease-out both; }
+@keyframes sh-settle { 0% { transform: rotate(3deg); } 35% { transform: rotate(-1.6deg); } 65% { transform: rotate(.7deg); } 100% { transform: rotate(0); } }
+.sh-tags { display: flex; gap: 8px; padding-top: 10px; }
+.sh-tag { position: relative; display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; cursor: pointer;
+  animation: sh-tagIn .6s cubic-bezier(.2,.8,.2,1) calc(.25s + var(--i) * .08s) both; transform-origin: 50% 0; transition: transform .3s ease; }
+@keyframes sh-tagIn { from { opacity: 0; transform: translateY(-12px) rotate(-8deg); } to { opacity: 1; transform: none; } }
+.sh-tag .string { width: 1px; height: 34px; background: rgba(231,201,143,.55); }
+.sh-tag .card { display: flex; align-items: center; justify-content: center; width: 26px; height: 74px; border-radius: 5px 5px 7px 7px; background: var(--c);
+  border: 1px solid rgba(231,201,143,.35); box-shadow: 0 6px 12px rgba(0,0,0,.45); }
+.sh-tag .card span { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 8.5px/1 system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase;
+  color: rgba(0,0,0,.6); mix-blend-mode: normal; }
+.sh-tag:hover { transform: rotate(-4deg); }
+.sh-tag.on .card { border-color: #f1cf97; box-shadow: 0 0 0 2px rgba(241,207,151,.55), 0 6px 14px rgba(0,0,0,.5); }
+.sh-info { text-align: center; animation: sh-tagIn .7s ease .2s both; }
+.sh-name { margin: 0; font: 600 clamp(16px, 4.2vw, 22px)/1.2 "Cinzel", Georgia, serif; letter-spacing: .16em; text-transform: uppercase; color: #f4e6c8; }
+.sh-price { margin: 6px 0 0; font: 300 13px/1 system-ui, sans-serif; letter-spacing: .12em; color: rgba(244,230,200,.6); }
+.sh-buy { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 12px 26px; border-radius: 999px; text-decoration: none;
+  font: 600 12px/1 system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #1b1206; background: linear-gradient(180deg, #ffe3a3, #e0a94f);
+  box-shadow: 0 0 22px rgba(227,163,92,.35); }
+.sh-close { position: absolute; top: max(18px, env(safe-area-inset-top)); right: 18px; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; cursor: pointer;
+  font: 500 11px/1 system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: rgba(244,230,200,.75); }
+.sh-arrow { position: absolute; top: 46%; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  color: #f4e6c8; background: rgba(0,0,0,.25); border: 1px solid rgba(231,201,143,.4); }
+.sh-arrow.left { left: max(12px, 3vw); } .sh-arrow.right { right: max(12px, 3vw); }
+.sh-arrow:hover { border-color: #f1cf97; }
+@media (max-width: 640px) { .sh-row { justify-content: flex-start; } .sh-big { height: min(48vh, 400px); } .sh-arrow { top: auto; bottom: 28px; } }
+@media (prefers-reduced-motion: reduce) { .sh-sway, .sh-big, .sh-stage, .sh-tag, .sh-info { animation: none !important; } }
+`;
