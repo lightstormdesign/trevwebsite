@@ -31,6 +31,11 @@ function Garment({ item, color, big = false, fit = "h" }) {
           <stop offset="1" stopColor="#000" stopOpacity=".3" />
         </linearGradient>
       </defs>
+      {/* the hanger, inside the garment: its arms follow the shoulders, under the fabric */}
+      <path d="M100 -36 q11 0 11 10 q0 8 -11 12 L100 12" fill="none" stroke={`url(#hook-${item.id}-${big ? 1 : 0})`} strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M100 10 Q103 10 106 13 L156 49 Q160 52 156 55 L44 55 Q40 52 44 49 L94 13 Q97 10 100 10 Z" fill={`url(#wood-${item.id}-${big ? 1 : 0})`} />
+      <path d="M97 14 L48 49" stroke="#f1c99a" strokeOpacity=".45" strokeWidth="1.2" />
+      <g transform={item.type === "tank" ? "translate(0 -14)" : undefined}>
       <path d={shape} fill={color.hex} />
       <path d={shape} fill={`url(#fold-${item.id}-${big ? 1 : 0})`} />
       <path d={shape} fill={`url(#light-${item.id}-${big ? 1 : 0})`} />
@@ -59,11 +64,8 @@ function Garment({ item, color, big = false, fit = "h" }) {
       )}
       <text x="100" y={item.sun ? 160 : 126} textAnchor="middle" fill={ink} style={{ font: "700 22px Cinzel, Georgia, serif", letterSpacing: ".18em" }}>{item.print}</text>
       {item.sub && <text x="100" y={item.sun ? 176 : 144} textAnchor="middle" fill={ink} style={{ font: "500 8.5px Cinzel, Georgia, serif", letterSpacing: ".32em" }}>{item.sub}</text>}
-      {/* the hanger, over the shoulders */}
-      <path d="M100 -36 q11 0 11 10 q0 8 -11 12 L100 -4" fill="none" stroke={`url(#hook-${item.id}-${big ? 1 : 0})`} strokeWidth="3.4" strokeLinecap="round" />
-      <path d="M100 -6 Q104 -6 106 -3 L166 30 Q172 34 168 39 Q166 41 160 41 L40 41 Q34 41 32 39 Q28 34 34 30 L94 -3 Q96 -6 100 -6 Z" fill={`url(#wood-${item.id}-${big ? 1 : 0})`} />
-      <path d="M38 36 L162 36" stroke="#000" strokeOpacity=".35" strokeWidth="1.2" />
-      <path d="M96 0 L40 31" stroke="#f1c99a" strokeOpacity=".45" strokeWidth="1.2" />
+      </g>
+
     </svg>
   );
 }
