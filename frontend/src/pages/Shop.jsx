@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -80,6 +80,55 @@ function ShopSimple() {
   );
 }
 
+// TREV's pillars as cut-out objects (drawn here), floating around the rail with small editorial captions
+const OBJ = {
+  sun: (<svg viewBox="-40 -40 80 80"><circle r="16" fill="url(#gSun)" />{Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return <line key={i} x1={Math.cos(a) * 21} y1={Math.sin(a) * 21} x2={Math.cos(a) * (i % 2 ? 27 : 33)} y2={Math.sin(a) * (i % 2 ? 27 : 33)} stroke="#e3b867" strokeWidth="2.4" strokeLinecap="round" />; })}
+    <defs><radialGradient id="gSun"><stop offset="0" stopColor="#fff4d4" /><stop offset=".55" stopColor="#f1c472" /><stop offset="1" stopColor="#b8862f" /></radialGradient></defs></svg>),
+  crystal: (<svg viewBox="0 0 60 100"><polygon points="30,2 52,26 46,96 14,96 8,26" fill="#cbb7e6" /><polygon points="30,2 52,26 30,34" fill="#efe6ff" />
+    <polygon points="30,2 8,26 30,34" fill="#a68cd0" /><polygon points="30,34 46,96 30,96" fill="#b49ddb" /><polygon points="8,26 30,34 30,96 14,96" fill="#9c80c8" /><line x1="22" y1="44" x2="20" y2="80" stroke="#fff" strokeOpacity=".6" strokeWidth="2" /></svg>),
+  sage: (<svg viewBox="0 0 50 120">{Array.from({ length: 9 }, (_, i) => <ellipse key={i} cx={25 + (i % 3 - 1) * 7} cy={14 + i * 9} rx="9" ry="7" fill={i % 2 ? "#8e9b7a" : "#a3ae8d"} />)}
+    <rect x="18" y="86" width="14" height="30" rx="4" fill="#6f6247" /><path d="M14 74 L36 82 M14 82 L36 74 M15 90 L35 96" stroke="#c4472f" strokeWidth="2.2" /></svg>),
+  cassette: (<svg viewBox="0 0 120 76"><rect x="2" y="2" width="116" height="72" rx="6" fill="#1b1814" stroke="#c9a35c" strokeWidth="2" /><rect x="12" y="10" width="96" height="30" rx="3" fill="#e9dcc0" />
+    <text x="60" y="30" textAnchor="middle" style={{ font: "700 11px Cinzel, Georgia, serif", letterSpacing: ".2em" }} fill="#3a2a14">KINGDOM</text>
+    <circle cx="38" cy="54" r="9" fill="none" stroke="#c9a35c" strokeWidth="2.5" /><circle cx="82" cy="54" r="9" fill="none" stroke="#c9a35c" strokeWidth="2.5" /><rect x="50" y="49" width="20" height="10" rx="2" fill="#3a2e20" /></svg>),
+  feather: (<svg viewBox="0 0 40 130"><path d="M20 128 Q22 70 20 4" stroke="#d8c6a0" strokeWidth="2" fill="none" /><path d="M20 10 Q2 40 8 92 Q14 70 20 60 Q26 70 32 92 Q38 40 20 10 Z" fill="#7d5a3a" />
+    <path d="M20 26 Q10 46 12 74 M20 26 Q30 46 28 74" stroke="#c99a5f" strokeWidth="1.4" fill="none" /><path d="M8 92 Q14 86 20 92 Q26 86 32 92" stroke="#efe2c2" strokeWidth="3" fill="none" /></svg>),
+  stone: (<svg viewBox="0 0 110 70"><path d="M8 50 Q2 26 26 16 Q52 2 82 12 Q108 22 104 46 Q98 66 60 66 Q20 68 8 50 Z" fill="#a4512f" />
+    <path d="M10 40 Q55 30 104 38 M14 52 Q58 44 100 50 M24 24 Q60 18 92 24" stroke="#d27a4c" strokeWidth="2" fill="none" /><path d="M8 50 Q2 26 26 16 Q20 36 30 58 Z" fill="#000" fillOpacity=".18" /></svg>),
+};
+const COLLAGE = [
+  // x/y: a desktop's place; mx/my: a phone's (none: not on a phone, to keep the words clear)
+  { o: "sun", cap: "(prayer)", x: "6%", y: "6%", w: 92, d: .9, r: -8, mx: "79%", my: "9%" },
+  { o: "cassette", cap: "(the essence, on tape)", x: "80%", y: "2%", w: 118, d: .6, r: 9 },
+  { o: "crystal", cap: "(amethyst, sedona)", x: "91%", y: "48%", w: 48, d: 1.2, r: 14, mx: "84%", my: "70%" },
+  { o: "sage", cap: "(white sage)", x: "2%", y: "52%", w: 44, d: 1, r: -18, mx: "4%", my: "70%" },
+  { o: "feather", cap: "(the owl's)", x: "70%", y: "80%", w: 34, d: 1.4, r: 24 },
+  { o: "stone", cap: "(red rock)", x: "18%", y: "84%", w: 90, d: .7, r: -6 },
+];
+
+function Collage() {
+  const ref = useRef(null);
+  useEffect(() => {   // a little depth with the pointer (desktop) or the scroll (phones): one variable pair, written in a frame
+    const el = ref.current; if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let raf = 0, tx = 0, ty = 0;
+    const set = () => { raf = 0; el.style.setProperty("--px", tx.toFixed(3)); el.style.setProperty("--py", ty.toFixed(3)); };
+    const move = (e) => { tx = e.clientX / window.innerWidth - 0.5; ty = e.clientY / window.innerHeight - 0.5; if (!raf) raf = requestAnimationFrame(set); };
+    const scroll = () => { ty = Math.min(.5, window.scrollY / 900); if (!raf) raf = requestAnimationFrame(set); };
+    window.addEventListener("pointermove", move, { passive: true }); window.addEventListener("scroll", scroll, { passive: true });
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", move); window.removeEventListener("scroll", scroll); };
+  }, []);
+  return (
+    <div ref={ref} className="sh-collage" aria-hidden="true">
+      {COLLAGE.map((c, i) => (
+        <div key={c.o} className={`sh-obj${c.mx ? "" : " desk"}`} style={{ "--x": c.x, "--y": c.y, "--mx": c.mx || c.x, "--my": c.my || c.y, "--d": c.d, "--r": `${c.r}deg`, "--t": `${-i * 2.3}s` }}>
+          <div className="sh-objIn" style={{ width: c.w }}>{OBJ[c.o]}</div>
+          <span className="sh-cap">{c.cap}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Wardrobe() {
   const [open, setOpen] = useState(-1);                       // the piece brought forward (-1: the rail)
   const [colors, setColors] = useState(() => MERCH.map(() => 0));
@@ -108,6 +157,7 @@ function Wardrobe() {
 
         {/* the rail */}
         <div className="sh-rack mt-12 w-full" data-testid="shop-rack">
+          <Collage />
           <div className="sh-rail" aria-hidden="true" />
           <div className="sh-row">
             {MERCH.map((m, i) => (
@@ -146,6 +196,7 @@ function Wardrobe() {
           <div key={`t${open}`} className="sh-info">
             <p className="sh-name">{item.name}</p>
             <p className="sh-price">{item.price} · {color.name}</p>
+            {item.story && <p className="sh-story">{item.story}</p>}
             <a className="sh-buy" href={item.etsy || SHOP_URL} target="_blank" rel="noopener noreferrer" data-testid="shop-buy">Buy on Etsy <ArrowUpRight size={14} /></a>
           </div>
         </div>
@@ -157,6 +208,16 @@ function Wardrobe() {
 
 const CSS = `
 .sh-rack { position: relative; padding-top: 18px; }
+.sh-collage { position: absolute; inset: -150px -2% -110px; pointer-events: none; z-index: 0; --px: 0; --py: 0; }
+.sh-obj { position: absolute; left: var(--x); top: var(--y); display: flex; flex-direction: column; align-items: center; gap: 6px;
+  transform: translate3d(calc(var(--px) * var(--d) * -38px), calc(var(--py) * var(--d) * -30px), 0); }
+.sh-objIn { transform: rotate(var(--r)); animation: sh-float 9s ease-in-out var(--t) infinite alternate; filter: drop-shadow(0 10px 12px rgba(0,0,0,.55)); }
+.sh-objIn svg { display: block; width: 100%; height: auto; }
+@keyframes sh-float { from { translate: 0 -5px; } to { translate: 0 6px; } }
+.sh-cap { font: italic 400 13px/1 "Cormorant Garamond", Georgia, serif; color: rgba(241,207,151,.75); white-space: nowrap; letter-spacing: .02em; }
+.sh-row { position: relative; z-index: 1; }
+.sh-rail { z-index: 1; }
+@media (max-width: 640px) { .sh-collage { inset: -150px 0 -60px; } .sh-obj { left: var(--mx); top: var(--my); scale: .62; } .sh-obj.desk { display: none; } .sh-cap { font-size: 11px; } }
 .sh-rail { position: absolute; left: 4%; right: 4%; top: 0; height: 7px; border-radius: 6px;
   background: linear-gradient(180deg, #fff2cf 0%, #d9ae5c 40%, #8a6224 100%); box-shadow: 0 6px 18px rgba(0,0,0,.55), 0 0 22px rgba(227,163,92,.25); }
 .sh-rail::before, .sh-rail::after { content: ""; position: absolute; top: -10px; width: 4px; height: 26px; border-radius: 3px; background: #b88a3e; }
@@ -190,6 +251,7 @@ const CSS = `
 .sh-tag.on .card { border-color: #f1cf97; box-shadow: 0 0 0 2px rgba(241,207,151,.55), 0 6px 14px rgba(0,0,0,.5); }
 .sh-info { text-align: center; animation: sh-tagIn .7s ease .2s both; }
 .sh-name { margin: 0; font: 600 clamp(16px, 4.2vw, 22px)/1.2 "Cinzel", Georgia, serif; letter-spacing: .16em; text-transform: uppercase; color: #f4e6c8; }
+.sh-story { margin: 10px auto 0; max-width: 360px; font: italic 400 15px/1.45 "Cormorant Garamond", Georgia, serif; color: rgba(244,230,200,.72); }
 .sh-price { margin: 6px 0 0; font: 300 13px/1 system-ui, sans-serif; letter-spacing: .12em; color: rgba(244,230,200,.6); }
 .sh-buy { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 12px 26px; border-radius: 999px; text-decoration: none;
   font: 600 12px/1 system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #1b1206; background: linear-gradient(180deg, #ffe3a3, #e0a94f);
@@ -201,5 +263,5 @@ const CSS = `
 .sh-arrow.left { left: max(12px, 3vw); } .sh-arrow.right { right: max(12px, 3vw); }
 .sh-arrow:hover { border-color: #f1cf97; }
 @media (max-width: 640px) { .sh-row { justify-content: flex-start; } .sh-big { height: min(48vh, 400px); } .sh-arrow { top: auto; bottom: 28px; } }
-@media (prefers-reduced-motion: reduce) { .sh-sway, .sh-big, .sh-stage, .sh-tag, .sh-info { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sh-objIn, .sh-sway, .sh-big, .sh-stage, .sh-tag, .sh-info { animation: none !important; } }
 `;
