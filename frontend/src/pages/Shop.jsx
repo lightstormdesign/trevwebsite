@@ -20,10 +20,10 @@ function Garment({ item, color, big = false, fit = "h" }) {
   const ink = item.ink || (isLight(color.hex) ? "#1a1208" : "#e7c98f");
   return (
     <svg viewBox="0 -38 200 260" className={`block overflow-visible ${fit === "w" ? "h-auto w-full" : "h-full w-auto"}`} aria-hidden="true">
-      {/* the hanger */}
-      <path d="M100 -36 q10 0 10 9 q0 7 -10 11 L100 -6" fill="none" stroke="#c9a35c" strokeWidth="3" strokeLinecap="round" />
-      <path d="M100 -6 L40 30 Q34 34 40 36 L160 36 Q166 34 160 30 Z" fill="none" stroke="#6b4a2a" strokeWidth="5" strokeLinejoin="round" />
       <defs>
+        <linearGradient id={`hook-${item.id}-${big ? 1 : 0}`} x1="0" x2="1"><stop offset="0" stopColor="#8d8a84" /><stop offset=".45" stopColor="#f2efe8" /><stop offset="1" stopColor="#6e6b66" /></linearGradient>
+        <linearGradient id={`wood-${item.id}-${big ? 1 : 0}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c08a52" /><stop offset=".45" stopColor="#8a5a2e" /><stop offset="1" stopColor="#4e3018" /></linearGradient>
+        <linearGradient id={`light-${item.id}-${big ? 1 : 0}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".16" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".22" /></linearGradient>
         <linearGradient id={`fold-${item.id}-${big ? 1 : 0}`} x1="0" x2="1">
           <stop offset="0" stopColor="#000" stopOpacity=".28" />
           <stop offset=".22" stopColor="#000" stopOpacity="0" />
@@ -33,6 +33,19 @@ function Garment({ item, color, big = false, fit = "h" }) {
       </defs>
       <path d={shape} fill={color.hex} />
       <path d={shape} fill={`url(#fold-${item.id}-${big ? 1 : 0})`} />
+      <path d={shape} fill={`url(#light-${item.id}-${big ? 1 : 0})`} />
+      {/* folds where the fabric hangs, seams and a hem */}
+      <filter id={`soft-${item.id}-${big ? 1 : 0}`} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5" /></filter>
+      <g fill="none" strokeLinecap="round" filter={`url(#soft-${item.id}-${big ? 1 : 0})`}>
+        <path d="M70 76 Q64 140 72 204" stroke="#000" strokeOpacity=".22" strokeWidth="12" />
+        <path d="M132 78 Q140 140 128 204" stroke="#000" strokeOpacity=".2" strokeWidth="14" />
+        <path d="M104 80 Q98 150 106 204" stroke="#fff" strokeOpacity=".06" strokeWidth="16" />
+      </g>
+      <g fill="none" strokeLinecap="round">
+        <path d="M48 206 L152 206" stroke="#000" strokeOpacity=".2" strokeWidth="1.4" strokeDasharray="2 2" />
+        {item.type !== "tank" && <path d="M46 82 L58 62 M154 82 L142 62" stroke="#000" strokeOpacity=".22" strokeWidth="1.3" />}
+        {item.type !== "hoodie" && item.type !== "tank" && <path d="M64 42 Q100 66 136 42" stroke="#000" strokeOpacity=".28" strokeWidth="4" />}
+      </g>
       {item.type === "hoodie" && <path d="M76 48 Q100 76 124 48" fill="none" stroke="#000" strokeOpacity=".25" strokeWidth="3" />}
       {/* the print */}
       {item.sun && (
@@ -46,6 +59,11 @@ function Garment({ item, color, big = false, fit = "h" }) {
       )}
       <text x="100" y={item.sun ? 160 : 126} textAnchor="middle" fill={ink} style={{ font: "700 22px Cinzel, Georgia, serif", letterSpacing: ".18em" }}>{item.print}</text>
       {item.sub && <text x="100" y={item.sun ? 176 : 144} textAnchor="middle" fill={ink} style={{ font: "500 8.5px Cinzel, Georgia, serif", letterSpacing: ".32em" }}>{item.sub}</text>}
+      {/* the hanger, over the shoulders */}
+      <path d="M100 -36 q11 0 11 10 q0 8 -11 12 L100 -4" fill="none" stroke={`url(#hook-${item.id}-${big ? 1 : 0})`} strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M100 -6 Q104 -6 106 -3 L166 30 Q172 34 168 39 Q166 41 160 41 L40 41 Q34 41 32 39 Q28 34 34 30 L94 -3 Q96 -6 100 -6 Z" fill={`url(#wood-${item.id}-${big ? 1 : 0})`} />
+      <path d="M38 36 L162 36" stroke="#000" strokeOpacity=".35" strokeWidth="1.2" />
+      <path d="M96 0 L40 31" stroke="#f1c99a" strokeOpacity=".45" strokeWidth="1.2" />
     </svg>
   );
 }
@@ -98,12 +116,10 @@ const OBJ = {
 };
 const COLLAGE = [
   // x/y: a desktop's place; mx/my: a phone's (none: not on a phone, to keep the words clear)
-  { o: "sun", cap: "(prayer)", x: "6%", y: "6%", w: 92, d: .9, r: -8, mx: "79%", my: "9%" },
-  { o: "cassette", cap: "(the essence, on tape)", x: "80%", y: "2%", w: 118, d: .6, r: 9 },
-  { o: "crystal", cap: "(amethyst, sedona)", x: "91%", y: "48%", w: 48, d: 1.2, r: 14, mx: "84%", my: "70%" },
-  { o: "sage", cap: "(white sage)", x: "2%", y: "52%", w: 44, d: 1, r: -18, mx: "4%", my: "70%" },
-  { o: "feather", cap: "(the owl's)", x: "70%", y: "80%", w: 34, d: 1.4, r: 24 },
-  { o: "stone", cap: "(red rock)", x: "18%", y: "84%", w: 90, d: .7, r: -6 },
+  { o: "sun", cap: "(prayer)", x: "3%", y: "2%", w: 92, d: .9, r: -8, mx: "79%", my: "9%" },
+  { o: "cassette", cap: "(the essence, on tape)", x: "84%", y: "0%", w: 118, d: .6, r: 9 },
+  { o: "crystal", cap: "(amethyst, sedona)", x: "94%", y: "82%", w: 48, d: 1.2, r: 14, mx: "84%", my: "70%" },
+
 ];
 
 function Collage() {
@@ -130,6 +146,8 @@ function Collage() {
 }
 
 function Wardrobe() {
+  const rowRef = useRef(null);
+  const slide = (d) => { const r = rowRef.current; if (!r) return; const w = r.querySelector(".sh-hang")?.offsetWidth || 260; r.scrollBy({ left: d * (w + 24), behavior: "smooth" }); };
   const [open, setOpen] = useState(-1);                       // the piece brought forward (-1: the rail)
   const [colors, setColors] = useState(() => MERCH.map(() => 0));
   const [dir, setDir] = useState(0);                          // which way the rail moved (for the slide)
@@ -146,9 +164,9 @@ function Wardrobe() {
   const pick = (ci) => setColors((c) => c.map((v, i) => (i === open ? ci : v)));
 
   return (
-    <div className="starfield relative min-h-screen">
+    <div className="relative min-h-screen">
       <style>{CSS}</style>
-      <div className="ambient-tint-cycle fixed inset-0 z-0" style={{ animationDelay: "-14s" }} />
+      <div className="sh-wall" aria-hidden="true" />
       <Navbar />
       <main className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col items-center px-4 pb-20 pt-32 text-center">
         <span className="overline">The Kingdom Wardrobe</span>
@@ -158,12 +176,14 @@ function Wardrobe() {
         {/* the rail */}
         <div className="sh-rack mt-12 w-full" data-testid="shop-rack">
           <Collage />
-          <div className="sh-rail" aria-hidden="true" />
-          <div className="sh-row">
+          <div className="sh-rail" aria-hidden="true"><i className="l" /><i className="r" /></div>
+          <button type="button" className="sh-slide left" onClick={() => slide(-1)} aria-label="Slide the rail left"><ArrowLeft size={16} /></button>
+          <button type="button" className="sh-slide right" onClick={() => slide(1)} aria-label="Slide the rail right"><ArrowRight size={16} /></button>
+          <div ref={rowRef} className="sh-row">
             {MERCH.map((m, i) => (
               <button key={m.id} type="button" className="sh-hang" style={{ "--d": `${(i % 4) * -1.3}s` }} onClick={() => { setDir(0); setOpen(i); }}
                 aria-label={`${m.name}, ${m.price}`} data-testid="shop-item">
-                <span className="sh-sway"><Garment item={m} color={m.colors[colors[i]]} fit="w" /></span>
+                <span className="sh-sway"><span className="sh-shade"><Garment item={m} color={m.colors[colors[i]]} fit="w" /></span></span>
               </button>
             ))}
           </div>
@@ -183,7 +203,7 @@ function Wardrobe() {
           <button type="button" className="sh-arrow left" onClick={() => go(-1)} aria-label="Previous piece"><ArrowLeft size={18} /></button>
           <button type="button" className="sh-arrow right" onClick={() => go(1)} aria-label="Next piece"><ArrowRight size={18} /></button>
           <div key={open} className="sh-stage" style={{ "--from": `${dir * 60}px` }}>
-            <div className="sh-big"><Garment item={item} color={color} big /></div>
+            <div className="sh-big"><span className="sh-shade big"><Garment item={item} color={color} big /></span></div>
             <div className="sh-tags" role="radiogroup" aria-label="Colour">
               {item.colors.map((c, ci) => (
                 <button key={c.name} type="button" role="radio" aria-checked={ci === colors[open]} className={`sh-tag${ci === colors[open] ? " on" : ""}`}
@@ -218,25 +238,40 @@ const CSS = `
 .sh-row { position: relative; z-index: 1; }
 .sh-rail { z-index: 1; }
 @media (max-width: 640px) { .sh-collage { inset: -150px 0 -60px; } .sh-obj { left: var(--mx); top: var(--my); scale: .62; } .sh-obj.desk { display: none; } .sh-cap { font-size: 11px; } }
-.sh-rail { position: absolute; left: 4%; right: 4%; top: 0; height: 7px; border-radius: 6px;
-  background: linear-gradient(180deg, #fff2cf 0%, #d9ae5c 40%, #8a6224 100%); box-shadow: 0 6px 18px rgba(0,0,0,.55), 0 0 22px rgba(227,163,92,.25); }
-.sh-rail::before, .sh-rail::after { content: ""; position: absolute; top: -10px; width: 4px; height: 26px; border-radius: 3px; background: #b88a3e; }
-.sh-rail::before { left: -4px; } .sh-rail::after { right: -4px; }
-.sh-row { display: flex; justify-content: safe center; gap: clamp(2px, 1.4vw, 18px); padding: 0 6%; margin-top: -14px; overflow-x: auto; scrollbar-width: none; }
+/* the wall: warm dark plaster, lit from above (a shop's spotlight), falling to a floor */
+.sh-wall { position: fixed; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 48% at 50% 34%, rgba(214,160,96,.30), rgba(150,100,56,.12) 48%, transparent 75%),
+    linear-gradient(to bottom, transparent 70%, rgba(0,0,0,.45) 86%, rgba(0,0,0,.65)),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .34  0 0 0 .10 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    #1b130d; }
+/* the rail: a turned brass rod, highlight on top, dark underneath, brackets at its ends, its shadow on the wall */
+.sh-rail { position: absolute; left: 2%; right: 2%; top: 0; height: 11px; border-radius: 6px; z-index: 1;
+  background: linear-gradient(180deg, #fff3d2 0%, #e6c27a 22%, #b58a3c 55%, #6b4a1c 85%, #3a270e 100%); }
+.sh-rail::after { content: ""; position: absolute; left: 1%; right: 1%; top: 20px; height: 10px; border-radius: 50%; background: rgba(0,0,0,.55); filter: blur(7px); z-index: -1; }
+.sh-rail i { position: absolute; top: -16px; width: 14px; height: 42px; border-radius: 4px; background: linear-gradient(90deg, #5a3f17, #c79a4c 45%, #4a3212);
+  box-shadow: 6px 10px 12px rgba(0,0,0,.5); }
+.sh-rail i.l { left: -6px; } .sh-rail i.r { right: -6px; }
+.sh-slide { position: absolute; top: 46%; z-index: 3; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  color: #f4e6c8; background: rgba(20,14,9,.6); border: 1px solid rgba(231,201,143,.4); }
+.sh-slide.left { left: -6px; } .sh-slide.right { right: -6px; }
+.sh-slide:hover { border-color: #f1cf97; }
+.sh-row { display: flex; gap: 24px; padding: 0 6% 30px; margin-top: -16px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding: 0 6%; }
 .sh-row::-webkit-scrollbar { display: none; }
-.sh-hang { flex: 1 1 0; min-width: 118px; max-width: 220px; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.sh-sway { display: block; transform-origin: 50% 0; animation: sh-sway 6s ease-in-out var(--d) infinite alternate; transition: transform .35s cubic-bezier(.2,.7,.2,1), filter .35s ease;
-  filter: drop-shadow(0 18px 18px rgba(0,0,0,.55)); }
-.sh-hang:hover .sh-sway, .sh-hang:focus-visible .sh-sway { animation-play-state: paused; transform: translateY(6px) scale(1.04); filter: drop-shadow(0 22px 22px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(227,163,92,.25)); }
+.sh-hang { flex: 0 0 auto; width: clamp(220px, 22vw, 290px); scroll-snap-align: start; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* the sway moves the piece; its shadow on the wall is drawn once, on the still element inside (never re-blurred while it moves) */
+.sh-sway { display: block; transform-origin: 50% 2%; animation: sh-sway 6s ease-in-out var(--d) infinite alternate; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+.sh-shade { display: block; filter: drop-shadow(14px 26px 14px rgba(0,0,0,.62)) drop-shadow(2px 4px 3px rgba(0,0,0,.4)); }
+.sh-hang:hover .sh-sway, .sh-hang:focus-visible .sh-sway { animation-play-state: paused; transform: translateY(4px) scale(1.035); }
 @keyframes sh-sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
-.sh-floor { height: 40px; margin: 6px 10% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(227,163,92,.14), transparent); }
+.sh-floor { display: none; }
 
 .sh-focus { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-  background: radial-gradient(ellipse at 50% 42%, rgba(40,26,12,.92), rgba(6,5,4,.97) 70%); animation: sh-in .45s ease both; padding: 70px 16px 30px; }
+  background: radial-gradient(ellipse 55% 50% at 50% 36%, rgba(120,80,44,.55), rgba(22,15,10,.96) 62%, rgba(8,6,4,.98)); animation: sh-in .45s ease both; padding: 70px 16px 30px; }
 @keyframes sh-in { from { opacity: 0; } to { opacity: 1; } }
 .sh-stage { position: relative; display: flex; align-items: flex-start; gap: clamp(10px, 3vw, 34px); animation: sh-come .7s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes sh-come { from { opacity: 0; transform: translateX(var(--from)) translateY(20px) scale(.82); } to { opacity: 1; transform: none; } }
-.sh-big { height: min(58vh, 520px); filter: drop-shadow(0 30px 30px rgba(0,0,0,.6)); transform-origin: 50% 0; animation: sh-settle 2.4s ease-out both; }
+.sh-big { height: min(62vh, 600px); transform-origin: 50% 2%; animation: sh-settle 2.4s ease-out both; }
 @keyframes sh-settle { 0% { transform: rotate(3deg); } 35% { transform: rotate(-1.6deg); } 65% { transform: rotate(.7deg); } 100% { transform: rotate(0); } }
 .sh-tags { display: flex; gap: 8px; padding-top: 10px; }
 .sh-tag { position: relative; display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; cursor: pointer;
@@ -262,6 +297,8 @@ const CSS = `
   color: #f4e6c8; background: rgba(0,0,0,.25); border: 1px solid rgba(231,201,143,.4); }
 .sh-arrow.left { left: max(12px, 3vw); } .sh-arrow.right { right: max(12px, 3vw); }
 .sh-arrow:hover { border-color: #f1cf97; }
-@media (max-width: 640px) { .sh-row { justify-content: flex-start; } .sh-big { height: min(48vh, 400px); } .sh-arrow { top: auto; bottom: 28px; } }
+.sh-shade.big { height: 100%; } .sh-shade.big svg { height: 100%; }
+@media (max-width: 640px) { .sh-hang { width: 62vw; scroll-snap-align: center; } .sh-row { scroll-padding: 0; padding: 0 19vw 30px; } .sh-slide { display: none; }
+  .sh-big { height: min(50vh, 420px); } .sh-arrow { top: auto; bottom: 28px; } }
 @media (prefers-reduced-motion: reduce) { .sh-objIn, .sh-sway, .sh-big, .sh-stage, .sh-tag, .sh-info { animation: none !important; } }
 `;
