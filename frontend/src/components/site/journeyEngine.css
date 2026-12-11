@@ -713,7 +713,7 @@ html.tj-flier-hover, html.tj-flier-hover * { cursor: pointer; }
 /* the totem row: one gold icon per sacred thing, lit as you wake it */
 .tj-totems { position: fixed; left: 50%; top: calc(62px + env(safe-area-inset-top, 0px)); z-index: 41; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
-.tj-totemRow { position: relative; display: flex; gap: 9px; align-items: center; filter: drop-shadow(0 2px 8px rgba(0,0,0,.6)); }
+.tj-totemRow { position: relative; display: flex; gap: 9px; align-items: center; }
 /* the lion's totem takes the row's centre without taking any room in it (it used to widen the row the moment
    he formed, still invisible, so the row jumped left); the five close in on it symmetrically */
 .tj-totems.lion .tj-lionTotem { position: absolute; left: 50%; top: 50%; margin: -22.5px 0 0 -22.5px; }
@@ -1054,9 +1054,12 @@ html.tj-flier-hover, html.tj-flier-hover * { cursor: pointer; }
   -webkit-mask-image: conic-gradient(#000 0 50%, transparent 50% 100%); mask-image: conic-gradient(#000 0 50%, transparent 50% 100%); }
 .tj-totem.half::after { opacity: 1; }
 .tj-totem.half svg { color: #d9b46a; opacity: .7; }
-.tj-totem.half.ready { animation: tj-totemCall 2s ease-in-out infinite; }
+/* its call: a glow ring that breathes by opacity only (an animated box-shadow under a filter drew a magenta box on Android) */
+.tj-totem[data-k="bison"]::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; opacity: 0; pointer-events: none;
+  box-shadow: 0 0 16px rgba(250,215,130,.85), inset 0 0 6px rgba(250,215,130,.35); }
+.tj-totem.half.ready::before { animation: tj-totemCall 2s ease-in-out infinite; }
 .tj-totem.half.ready svg { opacity: .95; filter: drop-shadow(0 0 4px rgba(250,215,130,.8)); }
-@keyframes tj-totemCall { 0%, 100% { box-shadow: 0 0 4px rgba(240,200,110,.25); } 50% { box-shadow: 0 0 16px rgba(250,215,130,.85), inset 0 0 6px rgba(250,215,130,.35); } }
+@keyframes tj-totemCall { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
 .tj-bison.ready .aura { filter: brightness(1.45); transform: scale(1.32); }
 .tj-bison.ready .glow { animation: tj-bisonCall 1.8s ease-in-out infinite; }
 .tj-bison.ready .geo { animation: tj-bisonCallGeo 1.8s ease-in-out infinite; }
@@ -1405,3 +1408,50 @@ html.tj-lite-5 .tj-cloud, html.tj-lite-5 .tj-rim { display: none !important; }
 /* (the bison's "outline" and "shadow" parts share names with Tailwind utilities, which give them a solid outline
    and a box shadow; the masks used to clip those away, so they're reset here) */
 .tj-bison .outline, .tj-bison .shadow, .tj-bison .pulse, .tj-bison .tailOutline { outline: none; box-shadow: none; }
+
+/* ---------- the story, Burnell's way: a page at a time over the world ----------
+   the photo (feathered into the world, baked in its picture) above, the words below; on a wide screen the photo
+   left and the words right. Opacity and transform only, written on change (journeyEngine.js storyLayout) */
+.tj-story { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: max(100lvh, 100vh); z-index: 30; pointer-events: none; visibility: hidden; --ph: 38svh; }
+@media (max-height: 740px) { .tj-story { --ph: 31svh; } }
+@media (max-height: 620px) { .tj-story { --ph: 25svh; } .st-text p { font-size: 16px; line-height: 1.42; } .st-text { gap: 7px; } .st-title { font-size: 22px; } }
+.tj-storyShade { position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(ellipse 120% 90% at 50% 45%, rgba(8,6,5,.62), rgba(8,6,5,.92)); }
+.st-photo { position: absolute; left: 50%; top: calc(12svh + 30px); transform: translateX(-50%); display: block; width: auto; height: auto;
+  max-width: 88vw; max-height: var(--ph); opacity: 0; visibility: hidden; }
+.st-page { position: absolute; left: 0; right: 0; top: calc(12svh + 30px + var(--ph)); height: auto; opacity: 0; visibility: hidden;
+  display: flex; justify-content: center; padding: 18px max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px)); }
+.st-page.on .st-act { pointer-events: auto; }
+.st-text { position: relative; isolation: isolate; max-width: 34ch; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #f3ece0; }
+/* a soft darkness behind the words, no edges (static) */
+.st-text::before { content: ""; position: absolute; inset: -14% -18%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 60% 56% at 50% 50%, rgba(6,5,4,.5), rgba(6,5,4,.25) 55%, transparent 78%); }
+.st-text p { margin: 0; font: 400 clamp(17.5px, 4.6vw, 20px)/1.5 var(--tj-serif); color: rgba(244,237,225,.96); text-shadow: 0 1px 10px rgba(0,0,0,.75); }
+.st-eyebrow { font: 400 11px/1 var(--tj-sans); letter-spacing: .42em; text-transform: uppercase; color: rgba(239,230,214,.75); padding-left: .42em; }
+.st-num { font: 500 11px/1 var(--tj-display); letter-spacing: .4em; color: rgba(231,201,143,.8); padding-left: .4em; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.st-title { margin: 0 0 4px; font: 600 clamp(24px, 6.6vw, 34px)/1.15 var(--tj-display); letter-spacing: .09em; text-transform: uppercase; text-wrap: balance;
+  color: #efe4cc; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
+.st-title.xl { font-size: clamp(36px, 10vw, 60px); letter-spacing: .14em; margin: 0; text-shadow: none; }
+.st-page.open { top: calc(12svh + 30px + var(--ph) + 2svh); }
+.st-text p.st-lead { font: italic 400 clamp(22px, 6vw, 30px)/1.35 var(--tj-serif); }
+.st-text p.st-em { font-style: italic; color: #f1dfb4; }
+.st-text p.st-reveal { font: 600 clamp(19px, 5.2vw, 24px)/1.3 var(--tj-display); letter-spacing: .06em; color: #f3d48e; margin-top: 4px; }
+.st-text p.st-statement { font: 600 clamp(20px, 5.4vw, 26px)/1.25 var(--tj-display); letter-spacing: .1em; text-transform: uppercase; color: #efe4cc; }
+.st-quote { margin: 4px 0 0; padding-top: .7em; border-top: 1px solid rgba(214,196,160,.3); }
+.st-quote p { font-style: italic !important; font-size: clamp(16px, 4.2vw, 18px) !important; color: rgba(236,226,206,.88) !important; }
+.st-quote cite { display: block; margin-top: .6em; font: 500 10px/1 var(--tj-display); font-style: normal; letter-spacing: .3em; text-transform: uppercase; color: rgba(214,196,160,.75); }
+.st-text p.st-ctaHead { font: 600 clamp(20px, 5.4vw, 26px)/1.2 var(--tj-display); letter-spacing: .14em; text-transform: uppercase; color: #ecdcb6; }
+.st-text .tj-ctaNote { font: italic 400 clamp(17px, 4.4vw, 19px)/1.4 var(--tj-serif); color: rgba(243,236,222,.88); text-shadow: 0 1px 10px rgba(0,0,0,.75); }
+.st-text .tj-cta { display: inline-block; margin-top: 8px; border-radius: 999px; padding: 14px 30px; text-decoration: none; color: #1a1208;
+  background: linear-gradient(100deg, #b99a64, #efe0bb 45%, #cdb17c 70%, #b99a64);
+  font: 600 13px/1 var(--tj-display); letter-spacing: .18em; text-transform: uppercase; box-shadow: 0 8px 30px rgba(214,179,101,.22); }
+.st-text .ab-play { margin-top: 6px; pointer-events: none; }
+.st-page.on .st-text .ab-play { pointer-events: auto; }
+/* wide screens: the photo on the left, the words on the right, both centred in the height */
+@media (min-aspect-ratio: 1/1) {
+  .st-photo { left: 27vw; top: 50%; transform: translate(-50%, -50%); max-width: 44vw; max-height: 70svh; }
+  .st-page, .st-page.open { left: 50vw; right: 4vw; top: 50%; padding: 0; translate: 0 -50%; }
+  .st-text { max-width: 40ch; }
+  .st-text p { font-size: clamp(19px, 1.45vw, 23px); }
+  .st-title { font-size: clamp(30px, 2.6vw, 44px); }
+}

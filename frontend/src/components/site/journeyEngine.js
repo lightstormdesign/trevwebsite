@@ -395,10 +395,12 @@ const TREE_TILT_PX = [7, 4];   // the portal's tree cutouts drift this far (scre
 const GLIDE_MS = 2600;   // the glide down to "My Story" once the card is closed
 const UNLOCK_AFTER_ROAR_MS = 4200;   // the unlock card begins its slow fade-in this long after the roar   // the unlock card rises this long after the roar (the shake is over by then)     // the baked finale video (finale.js), set aside for now: the lion's song and the unlock cards instead
 const STORY_HINT_AT = 0.82;   // "My Story" rises on its own from here in the descent (just before the world settles)
-// past the descent the world recedes behind its still (ABOUT_FADE_FROM..TO); the story rises in from there, and its
-// opening fills the screen at STORY_START_SVH
-const ABOUT_FADE_FROM = DESCENT_SVH + 4, ABOUT_FADE_TO = DESCENT_SVH + 44;
-const STORY_START_SVH = ABOUT_FADE_TO + 100;
+// the story (Burnell's way): past the descent, one page at a time over the world, each STEP_SVH of scrolling;
+// its opening is full at STORY_START_SVH, and it begins to rise from ABOUT_FADE_FROM
+const STORY_HOLD_SVH = 65, STEP_SVH = 70, TAIL_SVH = 40;
+const STORY_START_SVH = DESCENT_SVH + STORY_HOLD_SVH;
+const ABOUT_FADE_FROM = STORY_START_SVH - 45;
+const PAGE_CHARS = 250;   // a chapter longer than this goes on over a second page (the photo stays): every page fits a phone
 
 const NAV = [["Home", "/"], ["About", "/about"], ["Music", "/music"], ["Gallery", "/gallery"], ["Community", "/community"], ["Tour", "/tour"],
   ["Shop", "/shop"], ["EPK", "/epk"], ["Contact", "/contact"]];
@@ -477,7 +479,6 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
   requestAnimationFrame(() => requestAnimationFrame(() => later(() => root.classList.remove("tj-settling"), 400)));
   root.innerHTML = `
     <div class="tj-scroller"><div class="tj-track"></div></div>
-    <div class="tj-aboutEdge top" aria-hidden="true"></div><div class="tj-aboutEdge bottom" aria-hidden="true"></div>
     <div class="tj-svh" aria-hidden="true"></div>
     <div class="tj-worldStage" ${phase === "hero" ? 'style="visibility:hidden"' : ""}>
       <div class="tj-side"></div>
@@ -510,8 +511,7 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
     </div>` : ""}
     <div class="tj-vignette" aria-hidden="true"><canvas class="vigCv"></canvas></div>
     <div class="tj-lionFocus" aria-hidden="true"><i style="background-image:url(/trev-grain.webp)"></i></div>
-    <div class="tj-aboutBg" aria-hidden="true" data-mood="open"><i class="still phone"></i><i class="still desk"></i><i class="tone"></i>
-      ${["open", "memory", "mirage", "low", "warm", "sunset", "open2", "stage", "kingdom"].map((m) => `<i class="mood m-${m}"></i>`).join("")}<i class="photo soft"></i><i class="photo sharp"></i><i class="lion"></i></div>
+    <div class="tj-story" aria-label="About"><div class="tj-storyShade"></div></div>
     <div class="tj-landing">
       <div class="tj-landingCol">
         <img class="tj-landMark" src="${A}trev-wordmark.webp" alt="TREV" width="1200" height="711">
@@ -653,26 +653,14 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
   // the animals' baked auras (journeyEngine.css reads these)
   for (const [k, list] of [["glow", ["gold", "bison", "blue", "lion", "rainbow"]], ["geo", ["gold", "bison", "blue", "lion", "white", "owl"]]])
     for (const n of list) root.style.setProperty(`--tj-aura-${k}-${n}`, `url(${A}trev-aura-${k}-${n}.webp?v=1)`);
-  const aboutBg = $(".tj-aboutBg");
-  aboutBg.querySelector(".still.phone").style.backgroundImage = `url(${A}trev-about-world-phone.webp)`;
-  aboutBg.querySelector(".still.desk").style.backgroundImage = `url(${A}trev-about-world-desk.webp)`;
-  // the sacred-geometry lion, set into the lower left of the world behind the story (the bison's diagonal
-  // partner on the portal); it surfaces from "Remember Who You Are" on, fuller for those who woke the lion
-  aboutBg.querySelector(".lion").style.backgroundImage = `url(${A}trev-about-lion.webp)`;
-  // the opening's photograph (TREV in Sedona, hand on heart): out of the dark it comes in soft, then into focus;
-  // its sky held down by a veil of dark so nothing flares; it gives way to the world again as the story goes on
-  const photoShade = "linear-gradient(180deg, rgba(8,6,5,.82) 0%, rgba(8,6,5,.42) 30%, rgba(8,6,5,.16) 52%, rgba(8,6,5,.38) 76%, rgba(8,6,5,.86) 100%)";
-  const photoSoft = aboutBg.querySelector(".photo.soft"), photoSharp = aboutBg.querySelector(".photo.sharp");
-  photoSoft.style.backgroundImage = `${photoShade}, url(${A}story-00-heart-soft.webp)`;
-  photoSharp.style.backgroundImage = `${photoShade}, url(${A}story-00-heart.webp)`;
-  const aboutEl = document.createElement("div"); aboutEl.className = "tj-about";
+  const storyEl = $(".tj-story"), storyShadeEl = $(".tj-storyShade");
+  const pages = [], photos = [];   // the story's pages and their photos (one photo can stay over two pages)
   let worldBuilt = false, layersLoaded = 0, layersReady = false;
   const layersWanted = LAYERS.length + CLOUDS.length + 1;
   // the sunset's dusk: a plain tinted sheet over the world, see-through to 6% at most (it was a full-size
   // canvas, a whole extra drawing surface held in graphics memory, for one flat colour)
   const sunsetEl = document.createElement("div"); sunsetEl.className = "tj-sunset";
   const rimEl = document.createElement("img"); rimEl.className = "tj-rim";
-  let aboutVideo = null;
 
   function onLayer() { if (++layersLoaded >= layersWanted) layersReady = true; }
   // The white bison, with Burnell's deer treatment in gold and white: a slow golden glow and a faint
@@ -1193,78 +1181,59 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
   const offObs = typeof IntersectionObserver !== "undefined"
     ? new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("tj-off", !e.isIntersecting)), { rootMargin: "120px" }) : null;
   if (offObs) off.push(() => offObs.disconnect());
-  // ---------- the About story: an ordinary page in the scroller, below the world ----------
-  function buildAbout() {
-    const fig = (c, cls = "") => {
-      if (!c.media) return "";
-      const img = `<img src="${A + c.media}" alt="${c.alt}" width="${c.w}" height="${c.h}" loading="lazy" decoding="async"${c.pos ? ` style="object-position:${c.pos}"` : ""}>`;
-      const inner = c.video
-        ? `<div class="ab-vid">${img}<video class="tj-hidden" muted loop playsinline preload="none" aria-hidden="true" src="${A + c.video + MV}"></video></div>`
-        : img;
-      // (--r, its shape: a desktop sizes it from that, so it has its size before it loads)
-      return `<figure class="ab-fig ab-rv${c.push ? " push" : ""}${c.para ? " para" : ""}${c.w && c.w < c.h ? " tall" : ""} ${cls}" style="--r:${(c.w / c.h).toFixed(4)}">${inner}</figure>`;
-    };
+  // ---------- the About story (Burnell's way): a page at a time over the world ----------
+  // each page: its photo (feathered into the world, baked: no masks), its title and words. A long chapter goes on
+  // over a second page with the same photo, so every page fits a phone's screen.
+  function buildStory() {
     const line = (b) => typeof b === "string" ? `<p>${b}</p>`
-      : b.reveal ? `<p class="ab-reveal ab-rv${b.last ? " last" : ""}">${b.reveal}</p>`
-      : b.em ? `<p class="ab-em">${b.em}</p>`
-      : b.statement ? `<p class="ab-statement">${b.statement}</p>`
-      : b.quote ? `<blockquote class="ab-quote ab-rv"><p>${b.quote}</p><cite>${b.cite}</cite></blockquote>` : "";
-    let html = "";
+      : b.reveal ? `<p class="st-reveal">${b.reveal}</p>`
+      : b.em ? `<p class="st-em">${b.em}</p>`
+      : b.statement ? `<p class="st-statement">${b.statement}</p>`
+      : b.quote ? `<blockquote class="st-quote"><p>${b.quote}</p><cite>${b.cite}</cite></blockquote>` : "";
+    const len = (b) => (typeof b === "string" ? b : b.reveal || b.em || b.statement || (b.quote || "") + " " + (b.cite || "")).length;
+    const addPhoto = (c) => {
+      const el = document.createElement("img"); el.className = "st-photo"; el.alt = c.alt || ""; el.decoding = "async"; el.loading = "lazy";
+      el.src = `${A}${c.media.replace(/\.webp$/, "-f.webp")}`; storyEl.appendChild(el);
+      photos.push({ el, from: pages.length, to: pages.length, shown: -1 }); return photos.length - 1;
+    };
+    const addPage = (ph, html, cls = "") => {
+      const el = document.createElement("section"); el.className = `st-page ${cls}`; el.innerHTML = `<div class="st-text">${html}</div>`;
+      storyEl.appendChild(el); photos[ph].to = pages.length; pages.push({ el, shown: -1 });
+    };
     for (const c of STORY) {
-      if (c.kind === "open") {   // (its photograph is in the background: aboutBg .photo)
-        html += `<section class="ab-open" data-mood="${c.mood}" aria-label="About"><span class="ab-openAlt" role="img" aria-label="${c.alt}"></span>`
-          + `<div class="ab-openText ab-rv"><span class="ab-eyebrow">${c.eyebrow}</span><h2 class="ab-metal ab-title-xl">${c.title}</h2></div></section>`;
-      } else if (c.kind === "prologue") {
-        html += `<section class="ab-prologue" data-mood="${c.mood}">${fig(c, "archival")}<p class="ab-line ab-rv">${c.line}</p></section>`;
-      } else {
-        // the chapter in three pieces (its title, photograph and words), so each can be composed on its own
-        const head = `<header class="ab-head"><span class="ab-num ab-rv">${String(c.n).padStart(2, "0")}</span><h3 class="ab-metal ab-rv">${c.title}</h3></header>`;
-        const body = `<div class="ab-body">${c.body.map(line).join("")}`
-          // the story, ended, in song (We Are The I Am): a small card under the last line
-          + (c.song ? `<div class="ab-song ab-rv"><button class="ab-play" type="button" aria-pressed="false"><span class="ic" aria-hidden="true"></span><span class="lb">${c.song}</span></button></div>` : "")
-          + (c.cta ? `<div class="ab-cta ab-rv"><p class="ab-ctaHead">${c.ctaHead}</p><span class="tj-ctaNote">${c.ctaNote}</span>`
-            + `<a class="tj-cta" href="${LAYLO_URL}" target="_blank" rel="noopener noreferrer">${c.cta}</a></div>` : "")
-          + `</div>`;
-        html += `<article class="ab-ch mode-${c.mode} lay-${c.lay} m-${c.m}${c.media ? "" : " nofig"}" data-mood="${c.mood}" data-ch="${c.n}">${head}${fig(c)}${body}</article>`;
+      const ph = addPhoto(c);
+      if (c.kind === "open") { addPage(ph, `<span class="st-eyebrow">${c.eyebrow}</span><h2 class="st-title xl tj-gold">${c.title}</h2>`, "open"); continue; }
+      if (c.kind === "prologue") { addPage(ph, `<p class="st-lead">${c.line}</p>`, "prologue"); continue; }
+      const head = `<span class="st-num">${String(c.n).padStart(2, "0")}</span><h3 class="st-title">${c.title}</h3>`;
+      // split evenly: as many pages as the length needs, cut where the longest page comes out shortest
+      const L = c.body.map(len); L[0] += c.title.length + 40;
+      const total = L.reduce((t, x) => t + x, 0), k = Math.min(L.length, Math.ceil(total / PAGE_CHARS));
+      let best = null;
+      const tryCuts = (from, left, cuts) => {
+        if (left === 1) { const all = [...cuts, L.length], sizes = all.map((e, i) => L.slice(i ? all[i - 1] : 0, e).reduce((t, x) => t + x, 0));
+          const worst = Math.max(...sizes); if (!best || worst < best.worst) best = { worst, all }; return; }
+        for (let e = from + 1; e <= L.length - left + 1; e++) tryCuts(e, left - 1, [...cuts, e]);
+      };
+      tryCuts(0, k, []);
+      let html = head;
+      c.body.forEach((b, i) => {
+        if (i && best.all.includes(i)) { addPage(ph, html); html = `<span class="st-num">${String(c.n).padStart(2, "0")}</span>`; }
+        html += line(b);
+      });
+      addPage(ph, html);
+      if (c.cta) {   // the end: the story in song, and the invitation
+        addPage(ph, `<p class="st-ctaHead">${c.ctaHead}</p><span class="tj-ctaNote">${c.ctaNote}</span>`
+          + `<a class="tj-cta st-act" href="${LAYLO_URL}" target="_blank" rel="noopener noreferrer">${c.cta}</a>`
+          + (c.song ? `<button class="ab-play st-act" type="button" aria-pressed="false"><span class="ic" aria-hidden="true"></span><span class="lb">${c.song}</span></button>` : ""), "end");
       }
     }
-    aboutEl.innerHTML = html;
-    const play = aboutEl.querySelector(".ab-play");
+    const play = storyEl.querySelector(".ab-play");
     if (play) {
       const paint = () => { const on = sound.storyPlaying; play.classList.toggle("on", on); play.setAttribute("aria-pressed", String(on));
         play.querySelector(".lb").textContent = on ? "Pause" : "Hear this story in song"; };
       on(play, "click", (e) => { e.preventDefault(); sound.story(); paint(); });
       off.push(sound.subscribe(paint)); paint();
     }
-    const v = aboutEl.querySelector(".ab-vid video");
-    if (v) { v.muted = true; showWhenPlaying(v); aboutVideo = v; }
-    const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (typeof IntersectionObserver === "undefined") { aboutEl.querySelectorAll(".ab-rv").forEach((e) => e.classList.add("in")); return; }
-    // things rise in once as they come into view (the titles' glint with them)
-    const rv = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target);
-      if (e.target.classList.contains("ab-cta")) haptic([15, 60, 25]); } }),   // (the story's end: a soft double buzz)
-      { root: scroller, rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
-    aboutEl.querySelectorAll(".ab-rv").forEach((e) => rv.observe(e));
-    // phones: the story's words warm from soft grey to full cream as each one reaches the middle of the screen
-    if (!reduce && matchMedia("(hover: none), (pointer: coarse)").matches) {
-      aboutEl.classList.add("ab-lightup");
-      const lu = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("lit"); lu.unobserve(e.target); } }),
-        { root: scroller, rootMargin: "0px 0px -42% 0px", threshold: 0 });
-      aboutEl.querySelectorAll(".ab-body > p:not(.ab-rv), .ab-quote p").forEach((e) => lu.observe(e));
-      off.push(() => lu.disconnect());
-    }
-    // the light behind the story follows the chapter crossing the middle of the screen
-    const mo = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) aboutBg.dataset.mood = e.target.dataset.mood; }),
-      { root: scroller, rootMargin: "-48% 0px -48% 0px", threshold: 0 });
-    aboutEl.querySelectorAll("[data-mood]").forEach((e) => mo.observe(e));
-    // chapter 6's loop plays only while it's on screen (never with reduced motion)
-    const vo = aboutVideo && !reduce ? new IntersectionObserver(([e]) => { if (e.isIntersecting) aboutVideo.play().catch(() => {}); else aboutVideo.pause(); },
-      { root: scroller, threshold: 0.3 }) : null;
-    if (vo) vo.observe(aboutVideo.parentElement);
-    // the page's height follows the story's (images settle in their boxes, fonts load)
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(remeasure) : null;
-    if (ro) ro.observe(aboutEl);
-    off.push(() => { rv.disconnect(); mo.disconnect(); if (vo) vo.disconnect(); if (ro) ro.disconnect(); });
   }
   function buildWorld() {
     if (worldBuilt) return; worldBuilt = true;
@@ -1277,19 +1246,27 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     // each painted layer as a canvas holding the painting at its own resolution: the phone keeps it as one picture,
     // where an image is redrawn in tiles at the screen's full sharpness, tiles a phone short of graphics memory
     // drops (the holes and misplaced patches some Android phones showed)
-    const layerCanvas = (src, w) => {
+    // (each cut to the part of its picture that has paint in it: the aspens are 70% empty air, the falls' and the
+    // forest's tops are bare; less picture for the phone to carry every frame; boxes in the picture's own pixels)
+    const TRIM = { aspens: [0, 0, 289, 1672], juniper: [475, 0, 466, 1672], falls: [0, 370, 941, 1302], forest: [0, 672, 941, 1000],
+      foreground: [0, 934, 941, 736], mountains: [0, 351, 941, 1321], river: [0, 495, 864, 1041] };
+    const layerCanvas = (src, w, key) => {
       const cv = document.createElement("canvas"), im = new Image(); cv.style.width = w + "px"; im.decoding = "async";
       im.onload = () => {
-        cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.style.height = (w * im.naturalHeight / im.naturalWidth).toFixed(1) + "px";
-        cv.getContext("2d").drawImage(im, 0, 0); onLayer(); };
+        const nw = im.naturalWidth, nh = im.naturalHeight, k = w / nw, t = TRIM[key];
+        const [x, y, tw, th] = t && x0ok(t, nw, nh) ? t : [0, 0, nw, nh];
+        cv.width = tw; cv.height = th;
+        Object.assign(cv.style, { left: (x * k).toFixed(1) + "px", top: (y * k).toFixed(1) + "px", width: (tw * k).toFixed(1) + "px", height: (th * k).toFixed(1) + "px" });
+        cv.getContext("2d").drawImage(im, x, y, tw, th, 0, 0, tw, th); onLayer(); };
       im.onerror = onLayer; im.src = src; return cv;
     };
+    const x0ok = ([x, y, tw, th], nw, nh) => x + tw <= nw && y + th <= nh;   // (a replaced picture of another size: drawn whole)
     rimEl.alt = ""; Object.assign(rimEl.style, { width: RIM.w + "px", mixBlendMode: "screen", opacity: 0 });
     rimEl.addEventListener("load", onLayer, { once: true }); rimEl.addEventListener("error", onLayer, { once: true });
     rimEl.src = A + "w3-rim.webp";
     for (const L of LAYERS) {
       const lsrc = `${A}w3-${L.key}.webp${L.key === "juniper" ? "?v=2" : ""}`;
-      L.el = L.key === "bison" ? bisonRig(L) : (LAYER_CANVAS ? layerCanvas(lsrc, L.w) : img(lsrc, L.w)); L.el.classList.add(`tj-lyr-${L.key}`); world.appendChild(L.el);
+      L.el = L.key === "bison" ? bisonRig(L) : (LAYER_CANVAS ? layerCanvas(lsrc, L.w, L.key) : img(lsrc, L.w)); L.el.classList.add(`tj-lyr-${L.key}`); world.appendChild(L.el);
       if (L.key === "mountains") world.appendChild(rimEl);
       for (const c of CLOUDS) if (c.after === L.key) {
         c.el = LAYER_CANVAS ? layerCanvas(A + c.src, c.w) : img(A + c.src, c.w); c.el.classList.add("tj-cloud"); c.el.style.opacity = c.op; world.appendChild(c.el);
@@ -1312,7 +1289,7 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
       im.replaceWith(cv);
     }
     $(".tj-side").style.backgroundImage = `url(${A}w3-sky.webp)`;
-    buildAbout();
+    buildStory();
   }
 
   // Sized by the stage itself (max(100lvh, 100vh): it doesn't change as Safari's toolbars come and
@@ -1437,26 +1414,25 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)${pose.rot ? ` rotate(${pose.rot.toFixed(1)}deg)` : ""}${sx != null ? ` scaleX(${sx.toFixed(3)})` : ""}${pose.scale && pose.scale !== 1 ? scaleAbout(c, pose.scale) : ""}`;
     }
   }
-  // Past the descent the world recedes: its still (softened, dimmed) fades in over it; once that covers it,
-  // the live world is hidden (nothing in it is drawn while you read) and the story, an ordinary page in the
-  // scroller, comes up over it (the scroller rises above the world from there)
-  let bgShown = -1, worldResting = false, aboutUp = false, softShown = -1, sharpShown = -1;
-  function aboutLayout() {
-    const o = smooth(clamp01((cur - ABOUT_FADE_FROM) / (ABOUT_FADE_TO - ABOUT_FADE_FROM)));
-    if (o !== bgShown && (Math.abs(o - bgShown) > 0.003 || o === 0 || o === 1)) {
-      bgShown = o; aboutBg.style.opacity = o.toFixed(3); aboutBg.style.visibility = o > 0 ? "visible" : "hidden";
+  // the story's pages over the world: each fades in as it comes to the middle of its stretch and out as the next
+  // comes; a photo stays while its chapter's pages turn; the world dims a little behind them (written only on change)
+  let shadeShown = -1;
+  function storyLayout(s) {
+    const sh = 0.78 * clamp01((s + 0.7) / 0.7);
+    if (Math.abs(sh - shadeShown) > 0.004 || (sh === 0) !== (shadeShown === 0)) { shadeShown = sh; storyShadeEl.style.opacity = sh.toFixed(3); storyEl.style.visibility = sh > 0 ? "visible" : "hidden"; }
+    if (sh === 0) return;
+    pages.forEach((pg, i) => {
+      const d = s - i, o = clamp01(1 - Math.abs(d) * 1.7);
+      if (o !== pg.shown && (Math.abs(o - pg.shown) > 0.004 || o === 0 || o === 1)) {
+        pg.shown = o; pg.el.style.opacity = o.toFixed(3); pg.el.style.visibility = o > 0 ? "visible" : "hidden";
+        pg.el.classList.toggle("on", o > 0.5);
+      }
+      if (o > 0) put(pg.el, "transform", `translate3d(0, ${(-d * 22).toFixed(1)}px, 0)`);
+    });
+    for (const ph of photos) {
+      const d = s < ph.from ? ph.from - s : s > ph.to ? s - ph.to : 0, o = clamp01(1 - d * 1.7);
+      if (o !== ph.shown && (Math.abs(o - ph.shown) > 0.004 || o === 0 || o === 1)) { ph.shown = o; ph.el.style.opacity = o.toFixed(3); ph.el.style.visibility = o > 0 ? "visible" : "hidden"; }
     }
-    const rest = o >= 0.999;
-    if (rest !== worldResting) { worldResting = rest; worldStage.style.visibility = rest ? "hidden" : "visible"; root.classList.toggle("tj-worldRest", rest); }
-    // the opening photograph: soft out of the dark, then sharp (a little settling of scale with it), then
-    // away again as the prologue comes up
-    const away = 1 - smooth((cur - STORY_START_SVH - 35) / 60);
-    const so = smooth((cur - ABOUT_FADE_TO + 4) / 40) * away, sh = smooth((cur - ABOUT_FADE_TO - 26) / 50) * away;
-    if (Math.abs(so - softShown) > 0.003 || (so === 0) !== (softShown === 0)) { softShown = so; photoSoft.style.opacity = so.toFixed(3); photoSoft.style.visibility = so > 0 ? "visible" : "hidden"; }
-    if (Math.abs(sh - sharpShown) > 0.003 || (sh === 0) !== (sharpShown === 0)) { sharpShown = sh; photoSharp.style.opacity = sh.toFixed(3); photoSharp.style.visibility = sh > 0 ? "visible" : "hidden";
-      photoSharp.style.transform = `scale(${(1.035 - 0.035 * Math.min(1, sh / Math.max(away, 0.001))).toFixed(4)})`; }
-    const up = scrolled() >= ABOUT_FADE_TO - 2;
-    if (up !== aboutUp) { aboutUp = up; scroller.classList.toggle("tj-aboutUp", up); }
   }
   // the vignette: full on the portal, 15% lighter by the end of the transition (following the video's
   // clock), then down to 15% through the descent, coming back as you scroll up; one opacity, set only
@@ -1612,10 +1588,7 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     // (the texts card: see bubbleTick)
     for (const c of CLOUDS) c.gone = false;
     worldStage.style.visibility = "visible";
-    if (!aboutEl.parentNode) {
-      const spacer = document.createElement("div"); spacer.className = "tj-trackSpacer"; spacer.style.height = `${ABOUT_FADE_TO + 100}svh`;
-      track.style.height = "auto"; track.append(spacer, aboutEl);
-    }
+    track.style.height = `${100 + STORY_START_SVH + (pages.length - 1) * STEP_SVH + TAIL_SVH}svh`;
     remeasure();
     scroller.classList.add("live");
     scroller.scrollTop = 0; scrollNow = 0;
@@ -1650,6 +1623,9 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     let warm = false, blobUrl = null, fetchAbort = null, recovered = null, landingShown = false, playing = false, started = false;
 
     function initGL() {
+      // Android: the plain photo (moved the same way), never WebGL: on some Android GPUs (and emulators) the
+      // canvas comes up but draws nothing, so his portrait was missing on Tap to Enter (?gl=1 forces WebGL)
+      if (/Android/i.test(navigator.userAgent) && !/[?&]gl=1/.test(location.search)) return false;
       gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true });
       if (!gl) return false;
       const vs = `attribute vec2 p; attribute vec2 uv; attribute vec2 w; uniform vec2 off; uniform float breath; uniform vec2 size;
@@ -1857,7 +1833,11 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
       meAt = [px * ME_PX * ME_SIDE * m / k, (1 - near) * ME_PX * 0.585 * m / k];
       drawMe(meAt[0], meAt[1], 0);
       const sc = (1 + ME_SCALE * near * m).toFixed(4);
-      if (sc !== meScale) { meScale = sc; (gl ? canvas : meImg).style.transform = `scale(${sc})`; }
+      if (gl) { if (sc !== meScale) { meScale = sc; canvas.style.transform = `scale(${sc})`; } }
+      else {   // (the photo itself: the same offset WebGL draws him at, and the scale)
+        const t = `scale(${sc}) translate(${meAt[0].toFixed(2)}px, ${meAt[1].toFixed(2)}px)`;
+        if (t !== meScale) { meScale = t; meImg.style.transform = t; }
+      }
       // the trees: they only grow (no sliding), each from its own edge of the frame, in step with him and
       // by less: the sky still, the trees a little, TREV the most
       const tt = `scale(${(1 + TREE_SCALE * near * m).toFixed(4)})`;   // in step with him: as he comes in, they grow too
@@ -2114,7 +2094,7 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
   const progHintLabel = progHint.querySelector("span");
   let progShown = -1, idleT = 0;
   const readLine = $(".tj-readLine"), readFill = readLine.querySelector("i"); let readOn = false, readShown = -1;
-  const readPhone = typeof matchMedia !== "undefined" && matchMedia("(hover: none), (pointer: coarse)").matches;
+  const readPhone = false;   // (the reading line was for the long scrolling story; the pages now turn one at a time)
   // just before the world settles (the end of the descent, until the story comes up), "My Story" and its
   // arrow rise on their own and breathe, so nobody thinks the world is the end
   let hintNear = false;
@@ -2146,8 +2126,8 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     ensure(); const max = sizes.scrollMax, p = max > 0 ? scrollNow / max : 0;
     if (p > 0.02 && p < 0.97) idleT = later(() => {
       // in the world it names what's below; inside the story, between chapters, it just says to go on
-      if (scrolled() >= ABOUT_FADE_FROM) return;   // (the story is a page you read: no cue over its words)
-      const label = "My Story";
+      if ((scrolled() - STORY_START_SVH) / STEP_SVH > pages.length - 1.6) return;   // (the last page: nothing further)
+      const label = scrolled() < ABOUT_FADE_FROM ? "My Story" : "Keep scrolling";
       if (progHintLabel.textContent !== label) progHintLabel.textContent = label;
       progHint.classList.add("show");
     }, PROGRESS_IDLE_MS);
@@ -2232,8 +2212,9 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     target = scrolled();
     cur += (target - cur) * (1 - Math.exp(-dt * SCROLL_EASE));
     if (Math.abs(target - cur) < 0.03) cur = target;
-    if (!worldResting) worldLayout(Math.min(1, cur / DESCENT_SVH));   // (resting behind the story: nothing to lay out)
-    aboutLayout();
+    const st = (cur - STORY_START_SVH) / STEP_SVH;
+    if (st < 0.35) worldLayout(Math.min(1, cur / DESCENT_SVH));   // (once a page covers it, the world holds its place)
+    storyLayout(st);
   }
   raf = requestAnimationFrame(loop);
   on(window, "resize", () => { if (phase === "world") worldLayout(Math.min(1, cur / DESCENT_SVH)); });
