@@ -8,8 +8,9 @@
 //   world — the video ends exactly on the world's landing frame. From LANDING_AT (6s) into the 8s
 //           video it blurs and dims (to exactly the world's landing veil) while the sword, the
 //           headline and the bio rise in over it (Burnell's landing). Scrolling lifts the veil and
-//           descends through the world, which leans with the phone's tilt (Burnell's), and near the
-//           end TREV's story takes over. After the song's drop, the sword and a soft light follow the bass.
+//           descends through the world, which leans with the phone's tilt (Burnell's), down to the totems
+//           and the lion. After the song's drop, the sword and a soft light follow the bass. (TREV's story is
+//           its own page now, About in the menu: storyEngine.js.)
 // mountJourney(root, { start: "hero" | "world", navigate }) builds it inside `root` and returns a cleanup.
 // The song and the speaker live outside it (utils/sound.js, SoundButton.jsx), so they carry across pages.
 //
@@ -277,78 +278,9 @@ const BISON_TAP_S = 4, BISON_UP_MS = 4000;   // its first tap: head up this long
 // Flower of Life centres: a hexagonal lattice of circles out to three rings (as on Burnell's deer)
 // (the Flower of Life round each animal is now a baked image: public/journey/trev-aura-geo-*.webp)
 
-// TREV's story (the About copy, his own words): an opening, a prologue and nine chapters, read as an ordinary
-// scrolling page over a still, softened painting of the world (the live world rests while you read).
-// mode: "a" editorial (photo beside the words on a desktop) | "b" cinematic (larger, parallax or a push-in) |
-// "quiet" (small or no photo, centred, still). lay: "left"/"right" (the photo's side on a desktop) or "stack".
-// mood: the light behind it (aboutBg). Body lines: text, { em } (a held line), { reveal } (the story pauses on it),
-// { statement }, { quote, cite }.
-const STORY = [
-  { kind: "open", eyebrow: "About", title: "My Story", media: "story-00-heart.webp", w: 1400, h: 933, pos: "44% 55%", mood: "open",
-    alt: "TREV in Sedona, his hand over his heart" },
-  { kind: "prologue", line: "This whole thing started the day I quit music.", media: "story-01-quit-music.webp", w: 1056, h: 1400, mood: "memory",
-    alt: "TREV as a boy, holding a microphone beside another child" },
-  { n: 1, title: "Not Chosen", m: "edit-l", media: "story-02-first-dream.webp", w: 1400, h: 1050, mode: "a", lay: "left", mood: "memory",
-    alt: "TREV as a boy in his basketball jersey", body: [
-    "Basketball was my religion and Michael Jordan was God.",
-    "Then I didn’t make the high school team. The coach was the bishop, and every kid he picked was from his church.",
-    "My first lesson on the “Kingdom of Heaven”: it was an exclusive club, and I wasn’t chosen."] },
-  { n: 2, title: "Becoming Somebody", m: "edit-r", media: "story-03-the-room.webp", w: 414, h: 414, mode: "a", lay: "right", push: true, mood: "memory",
-    alt: "TREV in his room, under his T-MENTAL graffiti", body: [
-    "If I couldn’t find God in basketball, I’d find it through hip-hop.",
-    "I locked myself in my room to meditate and write until I became the best rapper in the world.",
-    "But behind all that ambition, I was caught in cycles of addiction. I was chasing the person I thought I needed to become, without learning how to be myself."] },
-  { n: 3, title: "The Mirage", m: "cine", media: "story-04-the-leap.webp", w: 1400, h: 1400, mode: "b", lay: "left", para: true, mood: "mirage",
-    alt: "TREV on a porch in Costa Rica, looking out at a rainbow over the hills", body: [
-    "Years later, a few videos took off: over a million views, opening for artists I idolized.",
-    "Believing “if you jump, the net will appear,” we took a one-way flight to Costa Rica.",
-    "The net was a mirage.",
-    { em: "And maybe I was too." }] },
-  { n: 4, title: "Rock Bottom", m: "intimate", media: "story-14-couch.webp", w: 1290, h: 1714, mode: "quiet", lay: "stack", mood: "low",
-    alt: "TREV on a couch in a hoodie and glasses", body: [
-    "I gave up on music and ended up in my mom’s basement, working night shifts at the post office.",
-    "My dream was dead for a second time.",
-    "But in that basement, something finally changed.",
-    "I stopped waiting for someone to believe in me.",
-    "No label, no manager, no miracle was coming.",
-    { reveal: "I was the one I’d been waiting for." },
-    "So I wrote my way out."] },
-  { n: 5, title: "Choosing Myself", m: "edit-w", media: "story-06-the-crowd.webp", w: 1120, h: 1400, mode: "a", lay: "right", push: true, mood: "warm",
-    alt: "TREV singing in the middle of a packed house show", body: [
-    "I started to build. I saved post office checks for my first tour and did every job myself.",
-    "After that tour, I wasn’t trying to “make it” anymore.",
-    { reveal: "I WAS making it." }] },
-  { n: 6, title: "Remember Who You Are", m: "intimate", media: "story-12-eyes-closed.webp", video: "story-12-eyes-closed-fade.mp4", w: 1280, h: 720, mode: "a", lay: "left", mood: "sunset",
-    alt: "TREV at sunset, his eyes closed", body: [
-    "I spent my whole life trying to become somebody.",
-    "Then I finally understood The Lion King.",
-    { reveal: "Remember who you are." },
-    "I’d spent years building identities around who I thought I needed to become. Chasing achievements, approval, and some future version of myself that would finally be enough.",
-    "But the mission was never to become someone else.",
-    "It was to strip away everything that wasn’t me. To speak my naked truth. To see how much more of myself I could bring into every moment.",
-    { reveal: "To fully become who I AM." }] },
-  { n: 7, title: "Living My Truth", m: "cine", media: "story-05-kingdom-sign.webp", w: 1400, h: 870, mode: "b", lay: "stack", push: true, mood: "open2",
-    alt: "TREV holding a handmade cardboard sign: The Kingdom Is Within You", body: [
-    "I stopped searching for a kingdom outside myself and started creating a life that reflected who I really am.",
-    "Today, I tour internationally and make my living through music.",
-    "Not because someone chose me. Because I chose to follow my own path."] },
-  { n: 8, title: "Why I Make Music", m: "cine", media: "story-13-stage.webp", w: 960, h: 1280, mode: "b", lay: "right", para: true, mood: "stage",
-    alt: "TREV performing under a glowing purple circle, the audience’s hands raised", body: [
-    { statement: "My name is TREV." },
-    "I believe in the infinite power of the spoken word.",
-    "Through music, I turn my experiences into expressions of truth, love, and everything that makes us human.",
-    "Every song carries a piece of my journey, in the hope that it might inspire someone else to stand in the knowing of all that they are."] },
-  { n: 9, title: "The Greatest Story Ever Told", m: "quiet", media: "story-08-sword.webp", w: 1400, h: 939, mode: "quiet", lay: "stack", mood: "kingdom",
-    alt: "TREV as a boy, trying to pull a sword from a stone", body: [
-    "My story began with a boy who believed the Kingdom of Heaven was a place he hadn’t been chosen to enter.",
-    "For years, I searched for my way in. Through greatness, success, and becoming somebody.",
-    "But perhaps the greatest story ever told isn’t about becoming someone worthy of the Kingdom.",
-    "It’s about remembering that we were never separate from it.",
-    { quote: "“Except ye be converted, and become as little children, ye shall not enter into the kingdom of heaven.”", cite: "Matthew 18:3 (KJV)" },
-    { reveal: "The Kingdom is within.", last: true }],
-    song: "Hear this story in song", ctaHead: "The Story Continues.", ctaNote: "Your invitation to stay connected.", cta: "Join the Journey" },
-];
-const BUBBLE_AFTER_MS = 20000, BUBBLE_SHOW_MS = 7000;   // the texts card rises this long after the world's bottom is reached (not over the story)
+// the texts card rises during the totem quest, where most people would leave: at the second totem found, or this
+// long after the totems come in if they haven't found two
+const BUBBLE_AT_TOTEMS = 2, BUBBLE_IDLE_MS = 15000;
 const ROAR_MS = 3200;
 // the climax: everything settles (FOCUS_MS) before the lion may roar; the finale clip would start
 // FINALE_AFTER_MS into the roar, once the shake and the ripples have settled on the still frame
@@ -392,15 +324,7 @@ const LAYER_CANVAS = typeof location !== "undefined" && (/[?&]cv=1/.test(locatio
   || (!/[?&]cv=0/.test(location.search) && /Android/i.test(navigator.userAgent)));
 const MANDALA_BEHIND = !(typeof location !== "undefined" && /[?&]mandala=front/.test(location.search));   // (behind the tree cutouts; ?mandala=front for the old way)
 const TREE_TILT_PX = [7, 4];   // the portal's tree cutouts drift this far (screen px) at full tilt, with TREV (he moves most)
-const GLIDE_MS = 2600;   // the glide down to "My Story" once the card is closed
 const UNLOCK_AFTER_ROAR_MS = 4200;   // the unlock card begins its slow fade-in this long after the roar   // the unlock card rises this long after the roar (the shake is over by then)     // the baked finale video (finale.js), set aside for now: the lion's song and the unlock cards instead
-const STORY_HINT_AT = 0.82;   // "My Story" rises on its own from here in the descent (just before the world settles)
-// the story (Burnell's way): past the descent, one page at a time over the world, each STEP_SVH of scrolling;
-// its opening is full at STORY_START_SVH, and it begins to rise from ABOUT_FADE_FROM
-const STORY_HOLD_SVH = 65, STEP_SVH = 70, TAIL_SVH = 40;
-const STORY_START_SVH = DESCENT_SVH + STORY_HOLD_SVH;
-const ABOUT_FADE_FROM = STORY_START_SVH - 45;
-const PAGE_CHARS = 250;   // a chapter longer than this goes on over a second page (the photo stays): every page fits a phone
 
 const NAV = [["Home", "/"], ["About", "/about"], ["Music", "/music"], ["Gallery", "/gallery"], ["Community", "/community"], ["Tour", "/tour"],
   ["Shop", "/shop"], ["EPK", "/epk"], ["Contact", "/contact"]];
@@ -511,7 +435,6 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
     </div>` : ""}
     <div class="tj-vignette" aria-hidden="true"><canvas class="vigCv"></canvas></div>
     <div class="tj-lionFocus" aria-hidden="true"><i style="background-image:url(/trev-grain.webp)"></i></div>
-    <div class="tj-story" aria-label="About"><div class="tj-storyShade"></div></div>
     <div class="tj-landing">
       <div class="tj-landingCol">
         <img class="tj-landMark" src="${A}trev-wordmark.webp" alt="TREV" width="1200" height="711">
@@ -568,13 +491,12 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
     </div>
     <a class="tj-bubble" href="${LAYLO_URL}" target="_blank" rel="noopener noreferrer" aria-label="Get high-vibe texts from TREV">
       <span class="tj-bubbleIcon" aria-hidden="true">✦</span>
-      <span class="tj-bubbleText"><b>Receive high-vibe texts</b><span>Messages of inspiration, unreleased songs and meditations from TREV.</span></span>
+      <span class="tj-bubbleText"><b>Receive high-vibe texts</b><span>Inspiration, unreleased songs and meditations from TREV.</span></span>
       <button class="tj-bubbleClose" type="button" aria-label="Close">&times;</button>
     </a>
     <div class="tj-progress" aria-hidden="true"><div class="tj-progressHint"><span>Keep scrolling</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
       <div class="tj-progressLine"><i class="tj-progressFill"></i><i class="tj-progressDrop"></i></div></div>
-    <div class="tj-readLine" aria-hidden="true"><i></i></div>
     <div class="tj-totems">
       <div class="tj-quest" aria-live="polite">
         <p class="tj-questTitle">Find the animal totems</p>
@@ -653,8 +575,6 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
   // the animals' baked auras (journeyEngine.css reads these)
   for (const [k, list] of [["glow", ["gold", "bison", "blue", "lion", "rainbow"]], ["geo", ["gold", "bison", "blue", "lion", "white", "owl"]]])
     for (const n of list) root.style.setProperty(`--tj-aura-${k}-${n}`, `url(${A}trev-aura-${k}-${n}.webp?v=1)`);
-  const storyEl = $(".tj-story"), storyShadeEl = $(".tj-storyShade");
-  const pages = [], photos = [];   // the story's pages and their photos (one photo can stay over two pages)
   let worldBuilt = false, layersLoaded = 0, layersReady = false;
   const layersWanted = LAYERS.length + CLOUDS.length + 1;
   // the sunset's dusk: a plain tinted sheet over the world, see-through to 6% at most (it was a full-size
@@ -868,9 +788,8 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
       later(() => { if (unlock.classList.contains("show")) { cardUp = true; root.classList.add("carded"); } }, 1300);   // (once the dark has come in over it)
     }, after);
   }
-  // the card closed (their X, or off to Laylo): once it's gone, a gentle glide down to "My Story"
+  // the card closed (their X, or off to Laylo): the world comes back under it
   const closeUnlock = () => { finale.stop(); cardUp = false; root.classList.remove("carded"); unlock.classList.remove("show");   // (and the held video gives way to the world)
-    later(() => glideTo(STORY_START_SVH / 100 * Hs(), GLIDE_MS), 900);
     later(() => { unlock.hidden = true; unlockVideo.classList.remove("show"); unlockShown = false; }, 600); };
   on($(".tj-unlockClose"), "click", (e) => { e.preventDefault(); e.stopPropagation(); closeUnlock(); });
   on($(".tj-unlockGo"), "click", () => later(closeUnlock, 400));
@@ -1181,60 +1100,6 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
   const offObs = typeof IntersectionObserver !== "undefined"
     ? new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("tj-off", !e.isIntersecting)), { rootMargin: "120px" }) : null;
   if (offObs) off.push(() => offObs.disconnect());
-  // ---------- the About story (Burnell's way): a page at a time over the world ----------
-  // each page: its photo (feathered into the world, baked: no masks), its title and words. A long chapter goes on
-  // over a second page with the same photo, so every page fits a phone's screen.
-  function buildStory() {
-    const line = (b) => typeof b === "string" ? `<p>${b}</p>`
-      : b.reveal ? `<p class="st-reveal">${b.reveal}</p>`
-      : b.em ? `<p class="st-em">${b.em}</p>`
-      : b.statement ? `<p class="st-statement">${b.statement}</p>`
-      : b.quote ? `<blockquote class="st-quote"><p>${b.quote}</p><cite>${b.cite}</cite></blockquote>` : "";
-    const len = (b) => (typeof b === "string" ? b : b.reveal || b.em || b.statement || (b.quote || "") + " " + (b.cite || "")).length;
-    const addPhoto = (c) => {
-      const el = document.createElement("img"); el.className = "st-photo"; el.alt = c.alt || ""; el.decoding = "async"; el.loading = "lazy";
-      el.src = `${A}${c.media.replace(/\.webp$/, "-f.webp")}`; storyEl.appendChild(el);
-      photos.push({ el, from: pages.length, to: pages.length, shown: -1 }); return photos.length - 1;
-    };
-    const addPage = (ph, html, cls = "") => {
-      const el = document.createElement("section"); el.className = `st-page ${cls}`; el.innerHTML = `<div class="st-text">${html}</div>`;
-      storyEl.appendChild(el); photos[ph].to = pages.length; pages.push({ el, shown: -1 });
-    };
-    for (const c of STORY) {
-      const ph = addPhoto(c);
-      if (c.kind === "open") { addPage(ph, `<span class="st-eyebrow">${c.eyebrow}</span><h2 class="st-title xl tj-gold">${c.title}</h2>`, "open"); continue; }
-      if (c.kind === "prologue") { addPage(ph, `<p class="st-lead">${c.line}</p>`, "prologue"); continue; }
-      const head = `<span class="st-num">${String(c.n).padStart(2, "0")}</span><h3 class="st-title">${c.title}</h3>`;
-      // split evenly: as many pages as the length needs, cut where the longest page comes out shortest
-      const L = c.body.map(len); L[0] += c.title.length + 40;
-      const total = L.reduce((t, x) => t + x, 0), k = Math.min(L.length, Math.ceil(total / PAGE_CHARS));
-      let best = null;
-      const tryCuts = (from, left, cuts) => {
-        if (left === 1) { const all = [...cuts, L.length], sizes = all.map((e, i) => L.slice(i ? all[i - 1] : 0, e).reduce((t, x) => t + x, 0));
-          const worst = Math.max(...sizes); if (!best || worst < best.worst) best = { worst, all }; return; }
-        for (let e = from + 1; e <= L.length - left + 1; e++) tryCuts(e, left - 1, [...cuts, e]);
-      };
-      tryCuts(0, k, []);
-      let html = head;
-      c.body.forEach((b, i) => {
-        if (i && best.all.includes(i)) { addPage(ph, html); html = `<span class="st-num">${String(c.n).padStart(2, "0")}</span>`; }
-        html += line(b);
-      });
-      addPage(ph, html);
-      if (c.cta) {   // the end: the story in song, and the invitation
-        addPage(ph, `<p class="st-ctaHead">${c.ctaHead}</p><span class="tj-ctaNote">${c.ctaNote}</span>`
-          + `<a class="tj-cta st-act" href="${LAYLO_URL}" target="_blank" rel="noopener noreferrer">${c.cta}</a>`
-          + (c.song ? `<button class="ab-play st-act" type="button" aria-pressed="false"><span class="ic" aria-hidden="true"></span><span class="lb">${c.song}</span></button>` : ""), "end");
-      }
-    }
-    const play = storyEl.querySelector(".ab-play");
-    if (play) {
-      const paint = () => { const on = sound.storyPlaying; play.classList.toggle("on", on); play.setAttribute("aria-pressed", String(on));
-        play.querySelector(".lb").textContent = on ? "Pause" : "Hear this story in song"; };
-      on(play, "click", (e) => { e.preventDefault(); sound.story(); paint(); });
-      off.push(sound.subscribe(paint)); paint();
-    }
-  }
   function buildWorld() {
     if (worldBuilt) return; worldBuilt = true;
     const img = (src, w) => {
@@ -1289,7 +1154,6 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
       im.replaceWith(cv);
     }
     $(".tj-side").style.backgroundImage = `url(${A}w3-sky.webp)`;
-    buildStory();
   }
 
   // Sized by the stage itself (max(100lvh, 100vh): it doesn't change as Safari's toolbars come and
@@ -1414,26 +1278,6 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)${pose.rot ? ` rotate(${pose.rot.toFixed(1)}deg)` : ""}${sx != null ? ` scaleX(${sx.toFixed(3)})` : ""}${pose.scale && pose.scale !== 1 ? scaleAbout(c, pose.scale) : ""}`;
     }
   }
-  // the story's pages over the world: each fades in as it comes to the middle of its stretch and out as the next
-  // comes; a photo stays while its chapter's pages turn; the world dims a little behind them (written only on change)
-  let shadeShown = -1;
-  function storyLayout(s) {
-    const sh = 0.78 * clamp01((s + 0.7) / 0.7);
-    if (Math.abs(sh - shadeShown) > 0.004 || (sh === 0) !== (shadeShown === 0)) { shadeShown = sh; storyShadeEl.style.opacity = sh.toFixed(3); storyEl.style.visibility = sh > 0 ? "visible" : "hidden"; }
-    if (sh === 0) return;
-    pages.forEach((pg, i) => {
-      const d = s - i, o = clamp01(1 - Math.abs(d) * 1.7);
-      if (o !== pg.shown && (Math.abs(o - pg.shown) > 0.004 || o === 0 || o === 1)) {
-        pg.shown = o; pg.el.style.opacity = o.toFixed(3); pg.el.style.visibility = o > 0 ? "visible" : "hidden";
-        pg.el.classList.toggle("on", o > 0.5);
-      }
-      if (o > 0) put(pg.el, "transform", `translate3d(0, ${(-d * 22).toFixed(1)}px, 0)`);
-    });
-    for (const ph of photos) {
-      const d = s < ph.from ? ph.from - s : s > ph.to ? s - ph.to : 0, o = clamp01(1 - d * 1.7);
-      if (o !== ph.shown && (Math.abs(o - ph.shown) > 0.004 || o === 0 || o === 1)) { ph.shown = o; ph.el.style.opacity = o.toFixed(3); ph.el.style.visibility = o > 0 ? "visible" : "hidden"; }
-    }
-  }
   // the vignette: full on the portal, 15% lighter by the end of the transition (following the video's
   // clock), then down to 15% through the descent, coming back as you scroll up; one opacity, set only
   // when it changes
@@ -1458,7 +1302,7 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
   drawVignette(); on(window, "resize", drawVignette);
   const setVignette = (o) => { if (Math.abs(o - vigShown) > 0.004) { vigShown = o; vignette.style.opacity = o.toFixed(3); } };
   let worldAt = 0;   // when the world opened (s)
-  // the text-list bubble: rises in BUBBLE_AFTER_MS after the world opens; closed, it stays closed this visit
+  // the text-list bubble (see bubbleTick); closed, it stays closed this visit
   const bubble = $(".tj-bubble");
   let bubbleClosed = false;
   try { bubbleClosed = sessionStorage.getItem("tj-bubble-closed") === "1"; } catch (e) { /* private mode */ }
@@ -1588,7 +1432,7 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     // (the texts card: see bubbleTick)
     for (const c of CLOUDS) c.gone = false;
     worldStage.style.visibility = "visible";
-    track.style.height = `${100 + STORY_START_SVH + (pages.length - 1) * STEP_SVH + TAIL_SVH}svh`;
+    track.style.height = `${100 + DESCENT_SVH}svh`;   // (the world's bottom is the end: the story is its own page)
     remeasure();
     scroller.classList.add("live");
     scroller.scrollTop = 0; scrollNow = 0;
@@ -2058,8 +1902,6 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
   // one loop drives everything
   // ======================================================================================
   let target = 0, cur = 0, lastT = performance.now(), beatSm = 0, beatShown = -1, mouseX = 0, mouseY = 0;
-  // About opens straight on the first chapter of the story (the world is still there above it)
-  if (start === "world") { scroller.scrollTop = STORY_START_SVH / 100 * Hs(); scrollNow = scroller.scrollTop; target = cur = Math.max(0, scroller.scrollTop / Math.max(1, Hs()) * 100); }
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
     // and a faint trail of gold dust follows the pointer, now and then a Flower of Life drifting off
     // it, and a click sends one thin gold ripple out (desktop's answer to Burnell's water cursor)
@@ -2089,48 +1931,28 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
   }
 
   // Burnell's scroll guide: a thin line along the bottom fills as you go, a glowing drop riding its
-  // edge; stop partway and "My Story" (in the world) or "Keep scrolling" (in the story) rises above it
+  // edge; stop partway down the world and "Keep scrolling" rises above it
   const prog = $(".tj-progress"), progFill = $(".tj-progressFill"), progDrop = $(".tj-progressDrop"), progHint = $(".tj-progressHint");
-  const progHintLabel = progHint.querySelector("span");
   let progShown = -1, idleT = 0;
-  const readLine = $(".tj-readLine"), readFill = readLine.querySelector("i"); let readOn = false, readShown = -1;
-  const readPhone = false;   // (the reading line was for the long scrolling story; the pages now turn one at a time)
-  // just before the world settles (the end of the descent, until the story comes up), "My Story" and its
-  // arrow rise on their own and breathe, so nobody thinks the world is the end
-  let hintNear = false;
-  // "Receive high-vibe texts": a small card, bottom left, in the world only. It rises BUBBLE_AFTER_MS after the
-  // bottom of the world is reached, stays BUBBLE_SHOW_MS (longer while the pointer is on it), then fades; it
-  // fades at once if they scroll on into the story. Once a visit. (The story ends on its own sign-up.)
-  let bottomAt = 0, bubbleAt = 0, bubbleDone = false, bubbleHover = false;
-  on(bubble, "pointerenter", () => { bubbleHover = true; }); on(bubble, "pointerleave", () => { bubbleHover = false; bubbleAt = performance.now() - BUBBLE_SHOW_MS + 2500; });
+  // "Receive high-vibe texts": a small card, bottom left, during the totem quest (where most people would
+  // leave): it rises at the second totem found, or BUBBLE_IDLE_MS after the totems come in if they haven't
+  // found two. It stays while the totems are on screen and goes for good once the quest is done (the lion
+  // has his own unlock card) or they close it. Once a visit.
+  let totemsAt = 0, bubbleUp = false, bubbleDone = false;
+  const setBubble = (up) => { if (up !== bubbleUp) { bubbleUp = up; bubble.classList.toggle("show", up); } };
   function bubbleTick() {
     if (bubbleClosed || bubbleDone) return;
-    const now = performance.now(), inStory = cur > ABOUT_FADE_FROM;
-    if (!bottomAt && cur / DESCENT_SVH >= 0.97) bottomAt = now;
-    if (!bubbleAt) {
-      if (bottomAt && now - bottomAt > BUBBLE_AFTER_MS && !inStory) { bubbleAt = now; bubble.classList.add("show"); }
-      return;
-    }
-    if (inStory || (!bubbleHover && now - bubbleAt > BUBBLE_SHOW_MS)) { bubble.classList.remove("show"); bubbleDone = true; }
-  }
-  function storyHint() {
-    const near = phase === "world" && cur / DESCENT_SVH > STORY_HINT_AT && cur < ABOUT_FADE_FROM + 20;
-    if (near === hintNear) return;
-    hintNear = near;
-    if (near) { progHintLabel.textContent = "My Story"; progHint.classList.add("show", "call"); clearTimeout(idleT); }
-    else progHint.classList.remove("show", "call");
+    if (lionMode || climaxed || bisonReady()) { setBubble(false); bubbleDone = true; return; }
+    const now = performance.now(), totemsUp = totemRow.classList.contains("show");
+    if (totemsUp && !totemsAt) totemsAt = now;
+    if (!totemsAt) return;
+    const due = awake.size >= BUBBLE_AT_TOTEMS || now - totemsAt > BUBBLE_IDLE_MS;
+    setBubble(due && totemsUp);
   }
   on(scroller, "scroll", () => {
-    if (hintNear) return;
     if (progHint.classList.contains("show")) progHint.classList.remove("show"); clearTimeout(idleT);
     ensure(); const max = sizes.scrollMax, p = max > 0 ? scrollNow / max : 0;
-    if (p > 0.02 && p < 0.97) idleT = later(() => {
-      // in the world it names what's below; inside the story, between chapters, it just says to go on
-      if ((scrolled() - STORY_START_SVH) / STEP_SVH > pages.length - 1.6) return;   // (the last page: nothing further)
-      const label = scrolled() < ABOUT_FADE_FROM ? "My Story" : "Keep scrolling";
-      if (progHintLabel.textContent !== label) progHintLabel.textContent = label;
-      progHint.classList.add("show");
-    }, PROGRESS_IDLE_MS);
+    if (p > 0.02 && p < 0.97) idleT = later(() => progHint.classList.add("show"), PROGRESS_IDLE_MS);
   }, { passive: true });
   function progress() {
     ensure(); const max = sizes.scrollMax;
@@ -2138,16 +1960,6 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     if (Math.abs(p - progShown) < 0.0005) return;
     progShown = p;
     progFill.style.transform = `scaleX(${p.toFixed(4)})`;
-    // phones: inside the story, a thin golden line down its left edge fills as you read (the sun rising)
-    // (phones only, and only written inside the story, when it has moved: never a write per frame in the world)
-    if (readPhone) {
-      const pct = scrolled(), inStory = pct > ABOUT_FADE_FROM + 12;
-      if (inStory !== readOn) { readOn = inStory; readLine.classList.toggle("on", inStory); }
-      if (inStory) {
-        const maxPct = max / Math.max(1, Hs()) * 100, sp = clamp01((pct - ABOUT_FADE_FROM - 12) / Math.max(1, maxPct - ABOUT_FADE_FROM - 12));
-        if (Math.abs(sp - readShown) > 0.002) { readShown = sp; readFill.style.transform = `scaleY(${sp.toFixed(3)})`; }
-      }
-    }
     progDrop.style.transform = `translate3d(${(p * sizes.progW).toFixed(1)}px, 0, 0)`;
   }
   const scrolled = () => Math.max(0, scrollNow / Math.max(1, Hs()) * 100);
@@ -2206,15 +2018,11 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
     if (!prog.classList.contains("on")) prog.classList.add("on");
     { const pd = cur / DESCENT_SVH, on = totemRow.classList.contains("show");   // (from 85% of the way down; away again above 80%)
       if (!on && pd >= TOTEMS_FROM) totemRow.classList.add("show"); else if (on && pd < TOTEMS_FROM - 0.05) totemRow.classList.remove("show"); }
-    progress(); storyHint(); bubbleTick();
-    const inStory = cur > ABOUT_FADE_FROM + 10;
-    if (inStory !== totemRow.classList.contains("away")) totemRow.classList.toggle("away", inStory);   // the lion (and totems) fade out over the story
+    progress(); bubbleTick();
     target = scrolled();
     cur += (target - cur) * (1 - Math.exp(-dt * SCROLL_EASE));
     if (Math.abs(target - cur) < 0.03) cur = target;
-    const st = (cur - STORY_START_SVH) / STEP_SVH;
-    if (st < 0.35) worldLayout(Math.min(1, cur / DESCENT_SVH));   // (once a page covers it, the world holds its place)
-    storyLayout(st);
+    worldLayout(Math.min(1, cur / DESCENT_SVH));
   }
   raf = requestAnimationFrame(loop);
   on(window, "resize", () => { if (phase === "world") worldLayout(Math.min(1, cur / DESCENT_SVH)); });

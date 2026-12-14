@@ -2,7 +2,7 @@ import "@/App.css";
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Home from "@/pages/Home";
-import { Journey } from "@/components/site/Journey";
+import About from "@/pages/About";
 import EPK from "@/pages/EPK";
 import Contact from "@/pages/Contact";
 import Music from "@/pages/Music";
@@ -47,7 +47,7 @@ function App() {
         <GlowCursor />
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/about" element={<Journey start="world" />} />
+          <Route path="/about" element={<About />} />
           <Route path="/epk" element={<EPK />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/music" element={<Music />} />

@@ -1447,6 +1447,11 @@ html.tj-lite-5 .tj-cloud, html.tj-lite-5 .tj-rim { display: none !important; }
   font: 600 13px/1 var(--tj-display); letter-spacing: .18em; text-transform: uppercase; box-shadow: 0 8px 30px rgba(214,179,101,.22); }
 .st-text .ab-play { margin-top: 6px; pointer-events: none; }
 .st-page.on .st-text .ab-play { pointer-events: auto; }
+/* the About page (storyEngine.js): the story on its own page, over the still painting; the page itself scrolls */
+.tj-aboutPage .tj-aboutBg { z-index: 0; opacity: 1; visibility: visible; }
+.tj-aboutPage .tj-aboutBg .tone { display: none; }   /* (the story's own shade dims it, as over the world) */
+.tj-aboutPage .tj-story { z-index: 1; }
+.tj-aboutPage .tj-aboutTrack { position: relative; z-index: 0; }
 /* wide screens: the photo on the left, the words on the right, both centred in the height */
 @media (min-aspect-ratio: 1/1) {
   .st-photo { left: 27vw; top: 50%; transform: translate(-50%, -50%); max-width: 44vw; max-height: 70svh; }
