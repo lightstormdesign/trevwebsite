@@ -41,9 +41,9 @@ export const HERO_BIO = BIO[0];
 export const HERO_BIO_MOBILE = BIO[0];
 
 export const SOCIALS = [
-  { label: "Instagram", href: "https://www.instagram.com/trevmental/" },
-  { label: "YouTube", href: "https://www.youtube.com/@trevmental" },
-  { label: "TikTok", href: "https://www.tiktok.com/@trevmental" },
+  { label: "Instagram", href: "https://www.instagram.com/trev.world/" },
+  { label: "YouTube", href: "https://www.youtube.com/@trevofficial" },
+  { label: "TikTok", href: "https://www.tiktok.com/@trev.world" },
 ];
 
 // "Unlock the Kingdom" — TREV's real Laylo list (from the live homepage).
@@ -157,7 +157,7 @@ export const SPOTIFY_ARTIST_URL = `https://open.spotify.com/artist/${SPOTIFY_ART
 export const MUSIC_PLATFORM_LINKS = [
   { label: "Spotify", href: SPOTIFY_ARTIST_URL },
   { label: "Apple Music", href: "https://music.apple.com/us/artist/trevmental/1713981177" },
-  { label: "YouTube", href: "https://www.youtube.com/@trevmental" },
+  { label: "YouTube", href: "https://www.youtube.com/@trevofficial" },
   { label: "Bandcamp", href: "https://trevworld.bandcamp.com" },
 ];
 
