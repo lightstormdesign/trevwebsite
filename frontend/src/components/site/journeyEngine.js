@@ -278,9 +278,8 @@ const BISON_TAP_S = 4, BISON_UP_MS = 4000;   // its first tap: head up this long
 // Flower of Life centres: a hexagonal lattice of circles out to three rings (as on Burnell's deer)
 // (the Flower of Life round each animal is now a baked image: public/journey/trev-aura-geo-*.webp)
 
-// the texts card rises during the totem quest, where most people would leave: at the second totem found, or this
-// long after the totems come in if they haven't found two
-const BUBBLE_AT_TOTEMS = 2, BUBBLE_IDLE_MS = 15000;
+// the texts card rises during the totem quest, where most people would leave: at the second totem found
+const BUBBLE_AT_TOTEMS = 2;
 const ROAR_MS = 3200;
 // the climax: everything settles (FOCUS_MS) before the lion may roar; the finale clip would start
 // FINALE_AFTER_MS into the roar, once the shake and the ripples have settled on the still frame
@@ -489,9 +488,9 @@ export function mountJourney(root, { start = "hero", navigate } = {}) {
         <button class="tj-unlockClose" type="button" aria-label="Close">&times;</button>
       </div>
     </div>
-    <a class="tj-bubble" href="${LAYLO_URL}" target="_blank" rel="noopener noreferrer" aria-label="Get high-vibe texts from TREV">
+    <a class="tj-bubble" href="${LAYLO_URL}" target="_blank" rel="noopener noreferrer" aria-label="Join the Soul Fam: inspiring messages and updates from TREV">
       <span class="tj-bubbleIcon" aria-hidden="true">✦</span>
-      <span class="tj-bubbleText"><b>Receive high-vibe texts</b><span>Inspiration, unreleased songs and meditations from TREV.</span></span>
+      <span class="tj-bubbleText"><b>Join the Soul Fam</b><span>Receive inspiring messages and updates from TREV.</span></span>
       <button class="tj-bubbleClose" type="button" aria-label="Close">&times;</button>
     </a>
     <div class="tj-progress" aria-hidden="true"><div class="tj-progressHint"><span>Keep scrolling</span>
@@ -1934,20 +1933,15 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
   // edge; stop partway down the world and "Keep scrolling" rises above it
   const prog = $(".tj-progress"), progFill = $(".tj-progressFill"), progDrop = $(".tj-progressDrop"), progHint = $(".tj-progressHint");
   let progShown = -1, idleT = 0;
-  // "Receive high-vibe texts": a small card, bottom left, during the totem quest (where most people would
-  // leave): it rises at the second totem found, or BUBBLE_IDLE_MS after the totems come in if they haven't
-  // found two. It stays while the totems are on screen and goes for good once the quest is done (the lion
-  // has his own unlock card) or they close it. Once a visit.
-  let totemsAt = 0, bubbleUp = false, bubbleDone = false;
+  // "Join the Soul Fam": a small card, bottom left, during the totem quest (where most people would
+  // leave): it rises at the second totem found. It stays while the totems are on screen and goes for good
+  // once the quest is done (the lion has his own unlock card) or they close it. Once a visit.
+  let bubbleUp = false, bubbleDone = false;
   const setBubble = (up) => { if (up !== bubbleUp) { bubbleUp = up; bubble.classList.toggle("show", up); } };
   function bubbleTick() {
     if (bubbleClosed || bubbleDone) return;
     if (lionMode || climaxed || bisonReady()) { setBubble(false); bubbleDone = true; return; }
-    const now = performance.now(), totemsUp = totemRow.classList.contains("show");
-    if (totemsUp && !totemsAt) totemsAt = now;
-    if (!totemsAt) return;
-    const due = awake.size >= BUBBLE_AT_TOTEMS || now - totemsAt > BUBBLE_IDLE_MS;
-    setBubble(due && totemsUp);
+    setBubble(awake.size >= BUBBLE_AT_TOTEMS && totemRow.classList.contains("show"));
   }
   on(scroller, "scroll", () => {
     if (progHint.classList.contains("show")) progHint.classList.remove("show"); clearTimeout(idleT);
