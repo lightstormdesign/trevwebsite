@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { cameFrom } from "@/utils/track";
 
-// First visit only: a small golden arrow (soft glow, a gentle bounce) points at the menu with "find the music";
+// ManyChat visitors only (they came in on trevworld.com/?utm_source=manychat_full; the UTM is kept by
+// utils/track.js, so it still counts after they move between pages), and only until they find the music: a small golden arrow (soft glow, a gentle bounce) points at the menu with "find the music";
 // once the menu is open it moves to the Music item (just the arrow there). Tapping Music (or the arrow's ×, or arriving on /music) ends
 // it for good (localStorage, wrapped: with storage blocked it simply shows again next visit).
 // It never blocks anything: the arrow and its words let every tap through; only the small × takes one.
@@ -9,6 +11,7 @@ import { useLocation } from "react-router-dom";
 // Music link sits in the bar, so the arrow points straight at it).
 
 const DONE_KEY = "trev-music-hint-done";
+const SOURCE = "manychat_full";   // the only link that gets the arrow
 const START_MS = 1800;   // after the hero has come up
 const TICK_MS = 250;     // how often it looks for its target (a few reads a second; nothing per frame)
 
@@ -46,7 +49,7 @@ function findTarget() {
 
 export const MusicHint = () => {
   const { pathname } = useLocation();
-  const [done, setDoneState] = useState(isDone);
+  const [done, setDoneState] = useState(() => isDone() || !cameFrom(SOURCE));
   const [t, setT] = useState(null);   // { kind, mode, x, y }
   const shown = useRef("");
 

@@ -34,6 +34,12 @@ export function utmParams() {
   return p;
 }
 
+// did this visitor ever arrive through a link with this utm_source (first or latest campaign)?
+export function cameFrom(source) {
+  const first = read(FIRST), last = read(LAST);
+  return !!((first && first.utm_source === source) || (last && last.utm_source === source));
+}
+
 // a Meta Pixel event (a standard one, or custom: trackCustom); does nothing until the Pixel is set up
 export function trackEvent(name, params = {}, custom = false) {
   try {
