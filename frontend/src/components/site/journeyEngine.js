@@ -33,6 +33,7 @@
 // stages are max(100lvh, 100vh) tall and are measured by their own size, never the live window
 // height; the copy sits in 100svh (what's visible with the toolbars showing); the vignette.
 import { sound, tilt, requestMotion, LION_DROP_S, LION_START_S } from "@/utils/sound";
+import { trackEvent } from "@/utils/track";
 import { LAYLO_URL } from "@/data/site";
 import { createFinale, FINALE } from "./finale";
 
@@ -780,6 +781,8 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
   let unlockShown = false, cardUp = false;   // (while the card is up the world behind it rests: it's dark and blurred)
   function showUnlocks(after = UNLOCK_AFTER_ROAR_MS) {   // (called as he roars, or at the finale video's end)
     if (unlockShown) return; unlockShown = true;
+    // Meta Pixel: the quest is done: the song and its unreleased film are unlocked
+    trackEvent("UnlockSong", { song_name: "The Kingdom (Director's Cut)", unlock: "all totems" }, true);
     // the card rises right after the roar, once the shake has settled; the hook plays on under it
     later(() => {
       unlock.hidden = false; unlockVideo.style.setProperty("--h", unlockVideo.offsetHeight + "px");
@@ -1362,6 +1365,8 @@ const sacredAura = () => `<div class="aura" aria-hidden="true"><div class="glow"
   function wake(k) {
     if (!TOTEMS.includes(k) || awake.has(k)) return;
     awake.add(k); paintTotems(); finale.preload(); haptic(18);   // the finale video starts downloading at the first totem
+    // Meta Pixel: each totem found counts toward unlocking the song (Kingdom)
+    trackEvent("UnlockSong", { song_name: "Kingdom", unlock: `${k} totem`, totems_found: awake.size, totems_total: TOTEMS.length }, true);
     if (bisonReady()) {   // all five: the intro fades away (in this tap), and the bison turns to you by itself
       sound.fadeIntro(INTRO_FADE_MS);
       later(() => { if (bisonReady()) bisonMoment(); }, k === "bison" ? BISON_AUTO_MS[0] : BISON_AUTO_MS[1]);

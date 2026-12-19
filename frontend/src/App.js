@@ -12,6 +12,8 @@ import Shop from "@/pages/Shop";
 import Gallery from "@/pages/Gallery";
 import SmokingWithYoda from "@/pages/SmokingWithYoda";
 import { TrackingPixel } from "@/components/site/TrackingPixel";
+import { MusicHint } from "@/components/site/MusicHint";
+import { captureUtm } from "@/utils/track";
 import { GlowCursor } from "@/components/site/GlowCursor";
 import { SacredGeometryField } from "@/components/site/SacredGeometryField";
 import { WorldDim } from "@/components/site/WorldDim";
@@ -20,6 +22,9 @@ import { Magnetic } from "@/components/site/Magnetic";
 import { TapRipple } from "@/components/site/TapRipple";
 import { RouteTint } from "@/components/site/RouteTint";
 import { SunriseTransition } from "@/components/site/SunriseTransition";
+
+// keep the campaign that brought them here (ManyChat's ?utm_source=...) before the first page move drops it from the address
+captureUtm();
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -63,6 +68,7 @@ function App() {
         <TapRipple />
         <RouteTint />
         <FilmGrain />
+        <MusicHint />
       </BrowserRouter>
     </div>
   );

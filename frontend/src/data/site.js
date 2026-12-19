@@ -225,7 +225,8 @@ export const KINGDOM_PREVIEW = {
 };
 
 export const TRACKING_PIXEL_IDS = {
-  metaPixelId: null,
+  // TREV's Meta Pixel ID (from Meta Events Manager)
+  metaPixelId: "1485466045360378",
   googleAnalyticsId: null,
 };
 

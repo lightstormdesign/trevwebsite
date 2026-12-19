@@ -1,5 +1,7 @@
 import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { TRACKING_PIXEL_IDS } from "@/data/site";
+import { trackEvent } from "@/utils/track";
 
 // Site-wide conversion/traffic tracking slot (Meta Pixel + Google Analytics)
 // — mounted once in App.js so every page gets it, not just the Album page.
@@ -31,7 +33,7 @@ export const TrackingPixel = () => {
       })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
       /* eslint-enable */
       window.fbq("init", metaPixelId);
-      window.fbq("track", "PageView");
+      // (PageView: sent below, on this page and on every page they move to)
     }
 
     if (googleAnalyticsId && !window.gtag) {
@@ -47,6 +49,14 @@ export const TrackingPixel = () => {
       window.gtag("config", googleAnalyticsId);
     }
   }, []);
+
+  // A PageView on every page (the site is one app: moving between pages doesn't reload it, so the Pixel's own
+  // first PageView would be the only one), and ViewContent on the music page; each carries the visitor's UTMs
+  const { pathname } = useLocation();
+  useEffect(() => {
+    trackEvent("PageView");
+    if (pathname === "/music") trackEvent("ViewContent", { content_name: "Music", content_type: "music_page" });
+  }, [pathname]);
 
   return null;
 };
